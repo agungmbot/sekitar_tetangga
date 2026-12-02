@@ -424,40 +424,48 @@
         { ox: 0, oy: gap + lh * 1.4, bias: 22 },                               // Far-Bottom
       ];
 
-      // Preferred clean placement for Sederhana (to the left / left-down of its icon so it stays well clear of Kebab Baba Rafi!)
+      // Explicit natural side anchors for the dense cluster beside Home so labels NEVER cross icons:
+      // - Sederhana -> South (slightly south-west so it stays clear of @tetangga.bandung)
+      // - Kebab Baba Rafi (24 jam) -> West (directly left of the kebab icon)
+      // - Warung Nasi Teh Eneng -> East (directly right of its rice plate icon)
+      // - Halaman Terakhir -> North (directly above its dimsum icon)
+      let lockedAnchor = null;
       if (p.id === 'sederhana') {
-        candidates = [
-          { ox: -(gap + w / 2), oy: 6, bias: 0 },
-          { ox: -(gap + w / 2), oy: gap * 0.6 + lh / 2, bias: 2 },
-          { ox: 0, oy: gap + lh / 2, bias: 6 },
-          ...candidates,
-        ];
+        lockedAnchor = { ox: -14, oy: gap + lh / 2 + 2 };
+      } else if (p.id === 'kebab-baba-rafi-24-jam') {
+        lockedAnchor = { ox: -(gap + w / 2 - 1), oy: -2 };
+      } else if (p.id === 'warung-nasi-teh-eneng') {
+        lockedAnchor = { ox: gap + w / 2 + 1, oy: -2 };
+      } else if (p.id === 'halaman-terakhir') {
+        lockedAnchor = { ox: 0, oy: -(gap + lh / 2) };
       }
 
-      let bestCand = candidates[0];
-      let bestScore = Infinity;
+      let bestCand = lockedAnchor || candidates[0];
+      if (!lockedAnchor) {
+        let bestScore = Infinity;
 
-      for (const c of candidates) {
-        const bx1 = p.displayX + c.ox - w / 2 - 2.5;
-        const by1 = p.displayY + c.oy - lh / 2 - 2.5;
-        const bx2 = p.displayX + c.ox + w / 2 + 2.5;
-        const by2 = p.displayY + c.oy + lh / 2 + 2.5;
-        const box = { x1: bx1, y1: by1, x2: bx2, y2: by2 };
+        for (const c of candidates) {
+          const bx1 = p.displayX + c.ox - w / 2 - 2.5;
+          const by1 = p.displayY + c.oy - lh / 2 - 2.5;
+          const bx2 = p.displayX + c.ox + w / 2 + 2.5;
+          const by2 = p.displayY + c.oy + lh / 2 + 2.5;
+          const box = { x1: bx1, y1: by1, x2: bx2, y2: by2 };
 
-        let score = c.bias;
-        for (const obs of iconObstacles) {
-          if (obs.id === p.id) continue;
-          const area = boxesOverlapArea(box, obs);
-          if (area > 0) score += 900 + area * 12;
-        }
-        for (const pl of placedLabelBoxes) {
-          const area = boxesOverlapArea(box, pl);
-          if (area > 0) score += 800 + area * 12;
-        }
-        if (score < bestScore) {
-          bestScore = score;
-          bestCand = c;
-          if (score === c.bias) break; // Perfect zero-overlap spot found!
+          let score = c.bias;
+          for (const obs of iconObstacles) {
+            if (obs.id === p.id) continue;
+            const area = boxesOverlapArea(box, obs);
+            if (area > 0) score += 900 + area * 12;
+          }
+          for (const pl of placedLabelBoxes) {
+            const area = boxesOverlapArea(box, pl);
+            if (area > 0) score += 800 + area * 12;
+          }
+          if (score < bestScore) {
+            bestScore = score;
+            bestCand = c;
+            if (score === c.bias) break; // Perfect zero-overlap spot found!
+          }
         }
       }
 
