@@ -465,37 +465,74 @@
     }));
 
     const handle = DATA.meta.igHandle || '@tetangga.bandung';
-    const pillW = Math.max(106, handle.length * 6.5 + 16);
-    inner.appendChild(elSvg('rect', {
+    const igUsername = handle.replace(/^@/, '');
+    const igUrl = `https://www.instagram.com/${igUsername}/`;
+    const pillW = Math.max(122, handle.length * 6.5 + 28);
+
+    // Native SVG <a> link on the IG handle pill so mobile browsers open Instagram app reliably (never popup-blocked!)
+    const igLink = elSvg('a', {
+      href: igUrl,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      class: 'home-ig-link',
+      'aria-label': `Buka Instagram ${handle}`,
+    });
+
+    igLink.appendChild(elSvg('rect', {
       x: -pillW / 2,
       y: 23,
       width: pillW,
-      height: 19,
-      rx: 9.5,
+      height: 20,
+      rx: 10,
       class: 'home-pill-bg',
     }));
+
+    // Subtle Instagram camera glyph inside the pill
+    const igIcon = elSvg('g', {
+      transform: `translate(${(-pillW / 2 + 8).toFixed(1)}, 27.5) scale(0.46)`,
+      fill: 'none',
+      stroke: '#FFB804',
+      'stroke-width': '2.4',
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round',
+    });
+    igIcon.appendChild(elSvg('rect', { x: 2, y: 2, width: 20, height: 20, rx: 5, ry: 5 }));
+    igIcon.appendChild(elSvg('circle', { cx: 12, cy: 12, r: 4.5 }));
+    igIcon.appendChild(elSvg('circle', { cx: 17.5, cy: 6.5, r: 1.2, fill: '#FFB804', stroke: 'none' }));
+    igLink.appendChild(igIcon);
+
     const txt = elSvg('text', {
-      x: 0,
-      y: 35.8,
+      x: 6,
+      y: 36.2,
       'text-anchor': 'middle',
       class: 'home-pill-text',
     });
     txt.textContent = handle;
-    inner.appendChild(txt);
+    igLink.appendChild(txt);
+
+    igLink.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (state.dragMoved) {
+        e.preventDefault();
+        return;
+      }
+      SoundFX.playClick();
+    });
+
+    inner.appendChild(igLink);
     g.appendChild(inner);
 
     g.addEventListener('click', (e) => {
       e.stopPropagation();
+      if (state.dragMoved) return;
       if (state.mode !== 'home') {
         returnToHome();
+      } else if (state.userPanned) {
+        SoundFX.playClick();
+        recenterHome();
       } else {
-        if (state.userPanned) {
-          SoundFX.playClick();
-          recenterHome();
-        } else {
-          SoundFX.playClick();
-          window.open('https://www.instagram.com/tetangga.bandung/', '_blank', 'noopener,noreferrer');
-        }
+        SoundFX.playClick();
+        window.open(igUrl, '_blank', 'noopener,noreferrer');
       }
     });
 

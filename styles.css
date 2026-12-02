@@ -250,17 +250,42 @@ html, body {
   50% { transform: scale(1.1); opacity: 0.42; }
 }
 
+.home-ig-link {
+  cursor: pointer;
+  outline: none;
+}
+
+.home-ig-link:hover .home-pill-bg {
+  fill: var(--brand-yellow);
+  stroke: var(--brand-blue);
+}
+
+.home-ig-link:hover .home-pill-text {
+  fill: var(--brand-blue);
+}
+
+.home-ig-link:hover rect,
+.home-ig-link:hover circle {
+  transition: fill 0.18s ease, stroke 0.18s ease;
+}
+
+.home-ig-link:hover g {
+  stroke: var(--brand-blue);
+}
+
 .home-pill-bg {
   fill: var(--brand-blue);
   stroke: var(--brand-yellow);
   stroke-width: 1.8;
+  transition: fill 0.18s ease, stroke 0.18s ease;
 }
 .home-pill-text {
   fill: var(--brand-yellow);
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 11px;
+  font-size: 10.6px;
   font-weight: 800;
   letter-spacing: -0.01em;
+  transition: fill 0.18s ease;
 }
 
 .poi-marker {
