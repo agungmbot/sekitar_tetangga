@@ -180,10 +180,10 @@
     activeFilter: 'all',
     activePoi: null,
     walkAnimId: null,
+    walkDelayTimer: null,
     camAnimId: null,
     viewBox: { x: 0, y: 0, w: 1200, h: 1200 },
     homeViewBox: { x: 0, y: 0, w: 1200, h: 1200 },
-    semanticZoomOn: false,
     isDragging: false,
     dragMoved: false,
     dragStart: null,
@@ -333,22 +333,9 @@
     };
   }
 
-  function updateSemanticZoom(vb) {
-    // In 'Semua' mode, if user zooms in close, softly reveal 4-direction smart labels!
-    const shouldReveal = state.mode === 'home' && state.activeFilter === 'all' && vb.w < 430;
-    if (shouldReveal !== state.semanticZoomOn) {
-      state.semanticZoomOn = shouldReveal;
-      mapStage.classList.toggle('is-semantic-zoom', shouldReveal);
-      if (shouldReveal) {
-        layoutVisibleLabels('all');
-      }
-    }
-  }
-
   function applyViewBox(vb) {
     state.viewBox = { ...vb };
     mapSvg.setAttribute('viewBox', `${vb.x.toFixed(2)} ${vb.y.toFixed(2)} ${vb.w.toFixed(2)} ${vb.h.toFixed(2)}`);
-    updateSemanticZoom(vb);
   }
 
   function animateCameraTo(targetVB, duration = 640, onDone = null) {
@@ -423,37 +410,49 @@
       const gap = isFiltered ? 16 : 13;
 
       // Candidate offsets (cx, cy) relative to the POI's center (displayX, displayY):
-      // 1. Bottom  2. Right  3. Top  4. Left  5-8. Gentle diagonals
-      const candidates = [
-        { ox: 0, oy: gap + lh / 2, bias: 0 },                                  // Bottom (preferred)
+      // Strict non-overlapping placement across Bottom, Left, Right, Top, and clean side-diagonals
+      let candidates = [
+        { ox: 0, oy: gap + lh / 2, bias: 0 },                                  // Bottom
         { ox: gap + w / 2, oy: 0, bias: 4 },                                   // Right
         { ox: 0, oy: -(gap + lh / 2), bias: 6 },                               // Top
         { ox: -(gap + w / 2), oy: 0, bias: 8 },                                // Left
-        { ox: gap * 0.8 + w / 2, oy: -(gap * 0.7 + lh / 2), bias: 14 },        // Top-Right
-        { ox: -(gap * 0.8 + w / 2), oy: -(gap * 0.7 + lh / 2), bias: 16 },     // Top-Left
-        { ox: gap * 0.8 + w / 2, oy: gap * 0.7 + lh / 2, bias: 18 },           // Bottom-Right
-        { ox: -(gap * 0.8 + w / 2), oy: gap * 0.7 + lh / 2, bias: 20 },        // Bottom-Left
+        { ox: -(gap + w / 2), oy: gap * 0.65 + lh / 2, bias: 11 },             // Left-Down
+        { ox: gap + w / 2, oy: gap * 0.65 + lh / 2, bias: 12 },                // Right-Down
+        { ox: -(gap + w / 2), oy: -(gap * 0.65 + lh / 2), bias: 14 },          // Left-Up
+        { ox: gap + w / 2, oy: -(gap * 0.65 + lh / 2), bias: 15 },             // Right-Up
+        { ox: -(gap + w / 2 + 8), oy: lh * 0.4, bias: 18 },                    // Far-Left-Down
+        { ox: 0, oy: gap + lh * 1.4, bias: 22 },                               // Far-Bottom
       ];
+
+      // Preferred clean placement for Sederhana (to the left / left-down of its icon so it stays well clear of Kebab Baba Rafi!)
+      if (p.id === 'sederhana') {
+        candidates = [
+          { ox: -(gap + w / 2), oy: 6, bias: 0 },
+          { ox: -(gap + w / 2), oy: gap * 0.6 + lh / 2, bias: 2 },
+          { ox: 0, oy: gap + lh / 2, bias: 6 },
+          ...candidates,
+        ];
+      }
 
       let bestCand = candidates[0];
       let bestScore = Infinity;
 
       for (const c of candidates) {
-        const bx1 = p.displayX + c.ox - w / 2 - 2;
-        const by1 = p.displayY + c.oy - lh / 2 - 2;
-        const bx2 = p.displayX + c.ox + w / 2 + 2;
-        const by2 = p.displayY + c.oy + lh / 2 + 2;
+        const bx1 = p.displayX + c.ox - w / 2 - 2.5;
+        const by1 = p.displayY + c.oy - lh / 2 - 2.5;
+        const bx2 = p.displayX + c.ox + w / 2 + 2.5;
+        const by2 = p.displayY + c.oy + lh / 2 + 2.5;
         const box = { x1: bx1, y1: by1, x2: bx2, y2: by2 };
 
         let score = c.bias;
         for (const obs of iconObstacles) {
           if (obs.id === p.id) continue;
           const area = boxesOverlapArea(box, obs);
-          if (area > 0) score += 200 + area * 4;
+          if (area > 0) score += 900 + area * 12;
         }
         for (const pl of placedLabelBoxes) {
           const area = boxesOverlapArea(box, pl);
-          if (area > 0) score += 160 + area * 3;
+          if (area > 0) score += 800 + area * 12;
         }
         if (score < bestScore) {
           bestScore = score;
@@ -522,10 +521,6 @@
 
     mapStage.classList.toggle('is-filtered', isFiltered);
     mapStage.classList.toggle('is-all-icons-only', !isFiltered);
-    if (isFiltered) {
-      state.semanticZoomOn = false;
-      mapStage.classList.remove('is-semantic-zoom');
-    }
 
     filterChipsContainer.querySelectorAll('.filter-chip').forEach((chip) => {
       chip.classList.toggle('is-active', chip.dataset.filterId === filterId);
@@ -544,8 +539,8 @@
     animateCameraTo(state.homeViewBox, 520);
 
     bottomPillText.textContent = isFiltered
-      ? 'Ketuk tempat untuk melihat rute jalan kaki'
-      : 'Pilih kategori di atas atau ketuk ikon di peta';
+      ? 'Ketuk ikon untuk lihat rute'
+      : 'Ketuk ikon atau pilih kategori';
   }
 
   // ==================== RENDER ROADS, HOME, POIS ====================
@@ -908,13 +903,16 @@
       cancelAnimationFrame(state.walkAnimId);
       state.walkAnimId = null;
     }
+    if (state.walkDelayTimer) {
+      clearTimeout(state.walkDelayTimer);
+      state.walkDelayTimer = null;
+    }
 
     closeDetailPanelVisuals();
 
     state.mode = 'walking';
     state.activePoi = poi;
-    state.semanticZoomOn = false;
-    mapStage.classList.remove('is-detail', 'is-semantic-zoom');
+    mapStage.classList.remove('is-detail');
     mapStage.classList.add('is-walking');
 
     topBar.classList.add('is-hidden');
@@ -935,73 +933,91 @@
     const labelNodes = createStreetLabels(poi);
     const sampler = buildPolylineSampler(pts);
 
+    // Smoothly pan & zoom camera back to frame Home -> new POI route
     const routeVB = computeRouteFrameViewBox(poi);
-    animateCameraTo(routeVB, 620);
+    const camShiftDist = Math.hypot(
+      (routeVB.x + routeVB.w / 2) - (state.viewBox.x + state.viewBox.w / 2),
+      (routeVB.y + routeVB.h / 2) - (state.viewBox.y + state.viewBox.h / 2)
+    );
+    const camDur = camShiftDist > 120 ? 680 : 540;
+    animateCameraTo(routeVB, camDur);
 
     walkerLayer.setAttribute('transform', `translate(${pts[0][0]}, ${pts[0][1]})`);
     walkerLayer.classList.remove('is-hidden');
 
     const duration = Math.min(3100, Math.max(1900, 1600 + (poi.distanceMeters || 350) * 1.05));
-    const startTime = performance.now();
-    let facingLeft = false;
-    let lastStepCount = -1;
+    // Give a brief 240ms cinematic moment when panning back from a distant zoomed-in area
+    const leadInMs = camShiftDist > 120 ? 240 : 60;
 
-    function tick(now) {
+    state.walkDelayTimer = setTimeout(() => {
+      state.walkDelayTimer = null;
       if (state.mode !== 'walking' || state.activePoi !== poi) return;
 
-      const rawT = Math.min(1, (now - startTime) / duration);
-      const progress = rawT < 0.1
-        ? (rawT / 0.1) * 0.08
-        : rawT > 0.92
-          ? 0.94 + ((rawT - 0.92) / 0.08) * 0.06
-          : 0.08 + ((rawT - 0.1) / 0.82) * 0.86;
+      const startTime = performance.now();
+      let facingLeft = false;
+      let lastStepCount = -1;
 
-      const sample = sampler.sample(progress);
+      function tick(now) {
+        if (state.mode !== 'walking' || state.activePoi !== poi) return;
 
-      const trailD = pointsToPath(sample.partialPts);
-      routeGlowPath.setAttribute('d', trailD);
-      routeMainPath.setAttribute('d', trailD);
-      routeCorePath.setAttribute('d', trailD);
+        const rawT = Math.min(1, (now - startTime) / duration);
+        const progress = rawT < 0.1
+          ? (rawT / 0.1) * 0.08
+          : rawT > 0.92
+            ? 0.94 + ((rawT - 0.92) / 0.08) * 0.06
+            : 0.08 + ((rawT - 0.1) / 0.82) * 0.86;
 
-      if (Math.abs(sample.dx) > 0.3) {
-        facingLeft = sample.dx < 0;
-      }
+        const sample = sampler.sample(progress);
 
-      const elapsed = now - startTime;
-      const stepPeriodMs = 215;
-      const stepCount = Math.floor(elapsed / stepPeriodMs);
-      if (stepCount > lastStepCount && rawT < 0.97) {
-        lastStepCount = stepCount;
-        SoundFX.playStep(stepCount);
-      }
+        const trailD = pointsToPath(sample.partialPts);
+        routeGlowPath.setAttribute('d', trailD);
+        routeMainPath.setAttribute('d', trailD);
+        routeCorePath.setAttribute('d', trailD);
 
-      const stepPhase = (elapsed / stepPeriodMs) * Math.PI;
-      const bobY = -Math.abs(Math.sin(stepPhase)) * 4.8;
-      const tilt = Math.sin(stepPhase) * 6.8;
-      const scaleX = facingLeft ? -1 : 1;
+        if (Math.abs(sample.dx) > 0.3) {
+          facingLeft = sample.dx < 0;
+        }
 
-      walkerLayer.setAttribute('transform', `translate(${sample.x.toFixed(2)}, ${sample.y.toFixed(2)})`);
-      walkerBob.setAttribute('transform', `translate(0, ${bobY.toFixed(2)}) rotate(${tilt.toFixed(1)}, 0, -18) scale(${scaleX}, 1)`);
+        const elapsed = now - startTime;
+        const stepPeriodMs = 215;
+        const stepCount = Math.floor(elapsed / stepPeriodMs);
+        if (stepCount > lastStepCount && rawT < 0.97) {
+          lastStepCount = stepCount;
+          SoundFX.playStep(stepCount);
+        }
 
-      for (const lbl of labelNodes) {
-        if (!lbl.shown && progress >= lbl.trigger) {
-          lbl.shown = true;
-          lbl.el.classList.add('is-visible');
+        const stepPhase = (elapsed / stepPeriodMs) * Math.PI;
+        const bobY = -Math.abs(Math.sin(stepPhase)) * 4.8;
+        const tilt = Math.sin(stepPhase) * 6.8;
+        const scaleX = facingLeft ? -1 : 1;
+
+        walkerLayer.setAttribute('transform', `translate(${sample.x.toFixed(2)}, ${sample.y.toFixed(2)})`);
+        walkerBob.setAttribute('transform', `translate(0, ${bobY.toFixed(2)}) rotate(${tilt.toFixed(1)}, 0, -18) scale(${scaleX}, 1)`);
+
+        for (const lbl of labelNodes) {
+          if (!lbl.shown && progress >= lbl.trigger) {
+            lbl.shown = true;
+            lbl.el.classList.add('is-visible');
+          }
+        }
+
+        if (rawT < 1) {
+          state.walkAnimId = requestAnimationFrame(tick);
+        } else {
+          state.walkAnimId = null;
+          onArriveAtPoi(poi, labelNodes, fullPathD);
         }
       }
 
-      if (rawT < 1) {
-        state.walkAnimId = requestAnimationFrame(tick);
-      } else {
-        state.walkAnimId = null;
-        onArriveAtPoi(poi, labelNodes, fullPathD);
-      }
-    }
-
-    state.walkAnimId = requestAnimationFrame(tick);
+      state.walkAnimId = requestAnimationFrame(tick);
+    }, leadInMs);
   }
 
   function finishWalkImmediately(poi) {
+    if (state.walkDelayTimer) {
+      clearTimeout(state.walkDelayTimer);
+      state.walkDelayTimer = null;
+    }
     if (state.walkAnimId) {
       cancelAnimationFrame(state.walkAnimId);
       state.walkAnimId = null;
@@ -1062,7 +1078,7 @@
     poiDetail.classList.add('is-open');
     poiDetail.setAttribute('aria-hidden', 'false');
 
-    bottomPillText.textContent = 'Ketuk area luar kartu untuk kembali ke awal';
+    bottomPillText.textContent = 'Ketuk luar kartu untuk tutup';
   }
 
   function closeDetailPanelVisuals() {
@@ -1072,7 +1088,12 @@
     poiDetail.setAttribute('aria-hidden', 'true');
   }
 
+  // Dismiss POI detail / cancel walk while STAYING in the current camera spot & zoom level!
   function returnToHome() {
+    if (state.walkDelayTimer) {
+      clearTimeout(state.walkDelayTimer);
+      state.walkDelayTimer = null;
+    }
     if (state.walkAnimId) {
       cancelAnimationFrame(state.walkAnimId);
       state.walkAnimId = null;
@@ -1090,12 +1111,11 @@
     topBar.classList.remove('is-hidden');
 
     layoutVisibleLabels(state.activeFilter);
-    state.homeViewBox = computeHomeViewBox(state.activeFilter);
-    animateCameraTo(state.homeViewBox, 620);
 
+    // Stay right at the current area & zoom level so the user can keep exploring nearby icons!
     bottomPillText.textContent = state.activeFilter === 'all'
-      ? 'Pilih kategori di atas atau ketuk ikon di peta'
-      : 'Ketuk tempat untuk melihat rute jalan kaki';
+      ? 'Ketuk ikon atau pilih kategori'
+      : 'Ketuk ikon untuk lihat rute';
   }
 
   // ==================== PAN & ZOOM ====================
@@ -1254,7 +1274,7 @@
 
     state.homeViewBox = computeHomeViewBox('all');
     applyViewBox(state.homeViewBox);
-    bottomPillText.textContent = 'Pilih kategori di atas atau ketuk ikon di peta';
+    bottomPillText.textContent = 'Ketuk ikon atau pilih kategori';
   }
 
   init();
