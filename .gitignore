@@ -1,0 +1,20 @@
+# Raw high-res source assets & local working mockups (web-optimized versions live in assets/)
+/belanja.png
+/dimsum.png
+/home.png
+/kopi.png
+/kue.png
+/masakan_indonesia.png
+/orang.png
+/roti.png
+/mockup_dummy.png
+/contoh snippets google maps.png
+/cuplikan peta tetangga bandung.png
+/logo tetangga bandungfinal.jpg
+
+# Python & OS junk
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+~$*.xlsx
