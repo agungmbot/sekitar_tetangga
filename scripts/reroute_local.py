@@ -355,14 +355,14 @@ def resolve_icon_collisions(pois, home_xy, min_dist=18.5, home_min_dist=22.0):
                 if not n["fixed"]:
                     n["x"] += (n["ox"] - n["x"]) * 0.14
                     n["y"] += (n["oy"] - n["y"]) * 0.14
+        # Keep clear of the compact @tetangga.bandung pill directly below Home
+        for n in nodes:
+            if not n["fixed"]:
+                if abs(n["x"] - home_xy[0]) < 36 and 10 < (n["y"] - home_xy[1]) < 32:
+                    n["y"] = home_xy[1] + 32.5
+                    moved = True
         if not moved:
             break
-
-    # Also keep clear of the compact @tetangga.bandung pill directly below Home
-    for n in nodes:
-        if not n["fixed"]:
-            if abs(n["x"] - home_xy[0]) < 36 and 10 < (n["y"] - home_xy[1]) < 32:
-                n["y"] = home_xy[1] + 33.0
 
     pos_map = {n["id"]: (round(n["x"], 1), round(n["y"], 1)) for n in nodes}
     for p in pois:

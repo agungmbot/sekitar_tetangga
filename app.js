@@ -257,8 +257,8 @@
     const minY = Math.min(...ys);
     const maxY = Math.max(...ys);
 
-    const padX = filterId === 'all' ? 58 : 95;
-    const padY = filterId === 'all' ? 74 : 105;
+    const padX = filterId === 'all' ? 62 : 95;
+    const padY = filterId === 'all' ? 92 : 115;
 
     let viewCenterX, viewCenterY, halfW, halfH;
     if (aspect >= 0.95) {
