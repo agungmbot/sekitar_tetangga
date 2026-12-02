@@ -31,7 +31,6 @@
       return ctx;
     }
 
-    // Playful cartoon "pop / bloop" when tapping a POI icon or chip
     function playClick() {
       const c = ensureCtx();
       if (!c) return;
@@ -50,40 +49,32 @@
       osc.stop(now + 0.09);
     }
 
-    // Cute cartoon "tip-tap" footstep synced with orang.png's waddle steps!
     function playStep(stepIndex) {
       const c = ensureCtx();
       if (!c) return;
       const now = c.currentTime;
       const isRight = stepIndex % 2 === 1;
-
-      // Bouncy cartoon woodblock/boop tone alternating left/right pitch
       const osc = c.createOscillator();
       const gain = c.createGain();
       osc.type = 'triangle';
-      const baseFreq = isRight ? 540 : 460;
-      const endFreq = isRight ? 330 : 280;
-      osc.frequency.setValueAtTime(baseFreq, now);
-      osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.048);
-
+      osc.frequency.setValueAtTime(isRight ? 540 : 460, now);
+      osc.frequency.exponentialRampToValueAtTime(isRight ? 330 : 280, now + 0.048);
       gain.gain.setValueAtTime(0.001, now);
       gain.gain.linearRampToValueAtTime(0.11, now + 0.007);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.056);
-
       osc.connect(gain);
       gain.connect(c.destination);
       osc.start(now);
       osc.stop(now + 0.06);
     }
 
-    // Cheerful 2-note "ting-ding!" arrival chime when reaching the POI
     function playArrive() {
       const c = ensureCtx();
       if (!c) return;
       const now = c.currentTime;
       const notes = [
-        { freq: 783.99, start: 0.0, dur: 0.16, vol: 0.12 },   // G5
-        { freq: 1046.5, start: 0.085, dur: 0.28, vol: 0.14 }, // C6
+        { freq: 783.99, start: 0.0, dur: 0.16, vol: 0.12 },
+        { freq: 1046.5, start: 0.085, dur: 0.28, vol: 0.14 },
       ];
       for (const n of notes) {
         const osc = c.createOscillator();
@@ -100,7 +91,6 @@
       }
     }
 
-    // Soft gentle downward "bloop" when returning to Home
     function playBack() {
       const c = ensureCtx();
       if (!c) return;
@@ -149,7 +139,6 @@
   const routeMainPath = document.getElementById('route-main');
   const routeCorePath = document.getElementById('route-core');
   const streetLabelsLayer = document.getElementById('street-labels-layer');
-  const poiLeadersLayer = document.getElementById('poi-leaders-layer');
   const homeLayer = document.getElementById('home-layer');
   const poisLayer = document.getElementById('pois-layer');
   const walkerLayer = document.getElementById('walker-layer');
@@ -169,7 +158,6 @@
   const detailWalkNote = document.getElementById('detail-walk-note');
 
   const bottomPillText = document.getElementById('bottom-pill-text');
-  const recenterBtn = document.getElementById('recenter-btn');
   const soundBtn = document.getElementById('sound-btn');
   const soundIconOn = document.getElementById('sound-icon-on');
   const soundIconOff = document.getElementById('sound-icon-off');
@@ -195,7 +183,7 @@
     camAnimId: null,
     viewBox: { x: 0, y: 0, w: 1200, h: 1200 },
     homeViewBox: { x: 0, y: 0, w: 1200, h: 1200 },
-    userPanned: false,
+    semanticZoomOn: false,
     isDragging: false,
     dragMoved: false,
     dragStart: null,
@@ -206,7 +194,7 @@
   };
 
   const poiElements = new Map();
-  const leaderElements = new Map();
+  const poiLabelMeta = new Map(); // id -> { labelGroup, w, h }
   let activeFiltersList = [];
 
   // Helpers
@@ -250,8 +238,7 @@
     return grp.cats ? grp.cats.includes(catLow) : true;
   }
 
-  // Compute responsive home viewBox centered on TeTangGa Bandung while keeping
-  // visible POIs comfortably inside the screen and avoiding blank edges outside the road network
+  // Compute responsive home viewBox framing TeTangGa Bandung & visible POIs tightly and cleanly
   function computeHomeViewBox(filterId = state.activeFilter) {
     const vw = Math.max(320, window.innerWidth);
     const vh = Math.max(400, window.innerHeight);
@@ -262,38 +249,59 @@
     const visiblePois = DATA.pois.filter((p) => poiMatchesFilter(p, filterId));
     const targetPois = visiblePois.length > 0 ? visiblePois : DATA.pois;
 
-    const maxXOff = Math.max(220, ...targetPois.map((p) => Math.abs(p.displayX - cx))) + 115;
-    const maxYOff = Math.max(220, ...targetPois.map((p) => Math.abs(p.displayY - cy))) + 125;
+    // On portrait phones, frame the bounding box of Home + visible POIs nicely so icons look crisp and big
+    const xs = [cx, ...targetPois.map((p) => p.displayX)];
+    const ys = [cy, ...targetPois.map((p) => p.displayY)];
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    const minY = Math.min(...ys);
+    const maxY = Math.max(...ys);
 
-    let halfW, halfH;
-    if (maxXOff / maxYOff > aspect) {
-      halfW = maxXOff;
-      halfH = halfW / aspect;
+    const padX = filterId === 'all' ? 58 : 95;
+    const padY = filterId === 'all' ? 74 : 105;
+
+    let viewCenterX, viewCenterY, halfW, halfH;
+    if (aspect >= 0.95) {
+      // Desktop/Landscape: keep TeTangGa Bandung prominently centered
+      const symHalfX = Math.max(210, ...targetPois.map((p) => Math.abs(p.displayX - cx))) + padX;
+      const symHalfY = Math.max(190, ...targetPois.map((p) => Math.abs(p.displayY - cy))) + padY;
+      viewCenterX = cx;
+      viewCenterY = cy;
+      if (symHalfX / symHalfY > aspect) {
+        halfW = symHalfX;
+        halfH = halfW / aspect;
+      } else {
+        halfH = symHalfY;
+        halfW = halfH * aspect;
+      }
     } else {
-      halfH = maxYOff;
-      halfW = halfH * aspect;
+      // Mobile Portrait: center smoothly on the visible cluster (keeping Home clearly visible!) so POIs aren't tiny
+      viewCenterX = (minX + maxX) / 2;
+      viewCenterY = (minY + maxY) / 2;
+      const spanHalfX = Math.max(170, (maxX - minX) / 2 + padX);
+      const spanHalfY = Math.max(200, (maxY - minY) / 2 + padY);
+      if (spanHalfX / spanHalfY > aspect) {
+        halfW = spanHalfX;
+        halfH = halfW / aspect;
+      } else {
+        halfH = spanHalfY;
+        halfW = halfH * aspect;
+      }
     }
 
-    let viewCenterX = cx;
-    let viewCenterY = cy;
-
-    // Keep edges inside road network
+    // Clamp to road network edges so roads always fill 100% of screen edge-to-edge
     if (halfH > maxRoadHalf) {
       halfH = maxRoadHalf;
       halfW = halfH * aspect;
-      const minPoiX = Math.min(...targetPois.map((p) => p.displayX), cx) - 72;
-      const maxPoiX = Math.max(...targetPois.map((p) => p.displayX), cx) + 72;
-      if (cx - halfW > minPoiX) viewCenterX = minPoiX + halfW;
-      if (viewCenterX + halfW < maxPoiX) viewCenterX = (minPoiX + maxPoiX) / 2;
     }
     if (halfW > maxRoadHalf) {
       halfW = maxRoadHalf;
       halfH = halfW / aspect;
     }
 
-    // Offset slightly for the top corporate header + filter bar
+    // Account for top corporate header + filter bar
     const topBarOffsetRatio = (topBar.offsetHeight || 96) / vh;
-    const yShift = -(halfH * topBarOffsetRatio * 0.42);
+    const yShift = -(halfH * topBarOffsetRatio * 0.35);
 
     return {
       x: viewCenterX - halfW,
@@ -307,7 +315,7 @@
     const vw = Math.max(320, window.innerWidth);
     const vh = Math.max(400, window.innerHeight);
     const aspect = vw / vh;
-    const baseSpan = vw < 640 ? 290 : 340;
+    const baseSpan = vw < 640 ? 270 : 320;
     let w, h;
     if (aspect >= 1) {
       h = baseSpan;
@@ -325,12 +333,25 @@
     };
   }
 
+  function updateSemanticZoom(vb) {
+    // In 'Semua' mode, if user zooms in close, softly reveal 4-direction smart labels!
+    const shouldReveal = state.mode === 'home' && state.activeFilter === 'all' && vb.w < 430;
+    if (shouldReveal !== state.semanticZoomOn) {
+      state.semanticZoomOn = shouldReveal;
+      mapStage.classList.toggle('is-semantic-zoom', shouldReveal);
+      if (shouldReveal) {
+        layoutVisibleLabels('all');
+      }
+    }
+  }
+
   function applyViewBox(vb) {
     state.viewBox = { ...vb };
     mapSvg.setAttribute('viewBox', `${vb.x.toFixed(2)} ${vb.y.toFixed(2)} ${vb.w.toFixed(2)} ${vb.h.toFixed(2)}`);
+    updateSemanticZoom(vb);
   }
 
-  function animateCameraTo(targetVB, duration = 680, onDone = null) {
+  function animateCameraTo(targetVB, duration = 640, onDone = null) {
     if (state.camAnimId) {
       cancelAnimationFrame(state.camAnimId);
       state.camAnimId = null;
@@ -358,6 +379,100 @@
     state.camAnimId = requestAnimationFrame(step);
   }
 
+  // ==================== SMART 4-DIRECTION LABEL PLACEMENT (Bottom / Right / Top / Left) ====================
+  function boxesOverlapArea(a, b) {
+    const ox = Math.max(0, Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1));
+    const oy = Math.max(0, Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1));
+    return ox * oy;
+  }
+
+  function layoutVisibleLabels(filterId = state.activeFilter) {
+    const visiblePois = DATA.pois.filter((p) => poiMatchesFilter(p, filterId));
+    const isFiltered = filterId !== 'all';
+    const iconRadius = isFiltered ? 14.5 : 11.5;
+
+    // Obstacles: Home icon + IG pill + every visible POI icon
+    const h = DATA.home;
+    const iconObstacles = [
+      { x1: h.x - 16, y1: h.y - 16, x2: h.x + 16, y2: h.y + 15 },
+      { x1: h.x - 48, y1: h.y + 12, x2: h.x + 36, y2: h.y + 30 },
+    ];
+    for (const p of visiblePois) {
+      iconObstacles.push({
+        id: p.id,
+        x1: p.displayX - iconRadius,
+        y1: p.displayY - iconRadius,
+        x2: p.displayX + iconRadius,
+        y2: p.displayY + iconRadius,
+      });
+    }
+
+    const placedLabelBoxes = [];
+
+    // Sort from densest central POIs outward so tight clusters get first pick of open sides
+    const ordered = [...visiblePois].sort((a, b) => {
+      const da = Math.hypot(a.displayX - h.x, a.displayY - h.y);
+      const db = Math.hypot(b.displayX - h.x, b.displayY - h.y);
+      return da - db;
+    });
+
+    for (const p of ordered) {
+      const meta = poiLabelMeta.get(p.id);
+      if (!meta) continue;
+      const { labelGroup, w, h: lh } = meta;
+      const gap = isFiltered ? 16 : 13;
+
+      // Candidate offsets (cx, cy) relative to the POI's center (displayX, displayY):
+      // 1. Bottom  2. Right  3. Top  4. Left  5-8. Gentle diagonals
+      const candidates = [
+        { ox: 0, oy: gap + lh / 2, bias: 0 },                                  // Bottom (preferred)
+        { ox: gap + w / 2, oy: 0, bias: 4 },                                   // Right
+        { ox: 0, oy: -(gap + lh / 2), bias: 6 },                               // Top
+        { ox: -(gap + w / 2), oy: 0, bias: 8 },                                // Left
+        { ox: gap * 0.8 + w / 2, oy: -(gap * 0.7 + lh / 2), bias: 14 },        // Top-Right
+        { ox: -(gap * 0.8 + w / 2), oy: -(gap * 0.7 + lh / 2), bias: 16 },     // Top-Left
+        { ox: gap * 0.8 + w / 2, oy: gap * 0.7 + lh / 2, bias: 18 },           // Bottom-Right
+        { ox: -(gap * 0.8 + w / 2), oy: gap * 0.7 + lh / 2, bias: 20 },        // Bottom-Left
+      ];
+
+      let bestCand = candidates[0];
+      let bestScore = Infinity;
+
+      for (const c of candidates) {
+        const bx1 = p.displayX + c.ox - w / 2 - 2;
+        const by1 = p.displayY + c.oy - lh / 2 - 2;
+        const bx2 = p.displayX + c.ox + w / 2 + 2;
+        const by2 = p.displayY + c.oy + lh / 2 + 2;
+        const box = { x1: bx1, y1: by1, x2: bx2, y2: by2 };
+
+        let score = c.bias;
+        for (const obs of iconObstacles) {
+          if (obs.id === p.id) continue;
+          const area = boxesOverlapArea(box, obs);
+          if (area > 0) score += 200 + area * 4;
+        }
+        for (const pl of placedLabelBoxes) {
+          const area = boxesOverlapArea(box, pl);
+          if (area > 0) score += 160 + area * 3;
+        }
+        if (score < bestScore) {
+          bestScore = score;
+          bestCand = c;
+          if (score === c.bias) break; // Perfect zero-overlap spot found!
+        }
+      }
+
+      placedLabelBoxes.push({
+        x1: p.displayX + bestCand.ox - w / 2 - 2,
+        y1: p.displayY + bestCand.oy - lh / 2 - 2,
+        x2: p.displayX + bestCand.ox + w / 2 + 2,
+        y2: p.displayY + bestCand.oy + lh / 2 + 2,
+      });
+
+      labelGroup.setAttribute('transform', `translate(${bestCand.ox.toFixed(1)}, ${bestCand.oy.toFixed(1)})`);
+    }
+  }
+
   // ==================== BUILD FILTER CHIPS ====================
   function renderFilterChips() {
     const knownCats = new Set();
@@ -365,7 +480,6 @@
       if (g.cats) g.cats.forEach((c) => knownCats.add(c));
     }
 
-    // Automatically support any brand-new Excel category added in the future
     const extraGroups = [];
     const seenExtra = new Set();
     for (const p of DATA.pois) {
@@ -404,8 +518,14 @@
 
   function setFilter(filterId) {
     state.activeFilter = filterId;
-    state.userPanned = false;
-    recenterBtn.classList.add('is-hidden');
+    const isFiltered = filterId !== 'all';
+
+    mapStage.classList.toggle('is-filtered', isFiltered);
+    mapStage.classList.toggle('is-all-icons-only', !isFiltered);
+    if (isFiltered) {
+      state.semanticZoomOn = false;
+      mapStage.classList.remove('is-semantic-zoom');
+    }
 
     filterChipsContainer.querySelectorAll('.filter-chip').forEach((chip) => {
       chip.classList.toggle('is-active', chip.dataset.filterId === filterId);
@@ -415,12 +535,17 @@
       const visible = poiMatchesFilter(poi, filterId);
       const el = poiElements.get(poi.id);
       if (el) el.classList.toggle('is-filtered-out', !visible);
-      const leader = leaderElements.get(poi.id);
-      if (leader) leader.classList.toggle('is-filtered-out', !visible);
     }
+
+    // Recompute clean 4-direction label anchors for the currently visible POIs
+    layoutVisibleLabels(filterId);
 
     state.homeViewBox = computeHomeViewBox(filterId);
     animateCameraTo(state.homeViewBox, 520);
+
+    bottomPillText.textContent = isFiltered
+      ? 'Ketuk tempat untuk melihat rute jalan kaki'
+      : 'Pilih kategori di atas atau ketuk ikon di peta';
   }
 
   // ==================== RENDER ROADS, HOME, POIS ====================
@@ -453,23 +578,30 @@
     });
 
     const inner = elSvg('g', { class: 'home-marker__inner' });
-    inner.appendChild(elSvg('circle', { cx: 0, cy: 0, r: 30, class: 'home-halo-outer' }));
 
-    inner.appendChild(elSvg('image', {
+    // Dual looping radar ripples so the compact house stays unmistakably the center of the map!
+    inner.appendChild(elSvg('circle', { cx: 0, cy: 0, r: 15, class: 'home-ripple' }));
+    inner.appendChild(elSvg('circle', { cx: 0, cy: 0, r: 15, class: 'home-ripple--delayed' }));
+
+    // Compact house icon (26x26) with gentle looping heartbeat pulse — keeps Jl. Muararajeun Baru 100% visible!
+    const housePulse = elSvg('g', { class: 'home-house-pulse' });
+    housePulse.appendChild(elSvg('image', {
       href: h.icon || 'assets/icons/home.png',
-      x: -24,
-      y: -26,
-      width: 48,
-      height: 48,
+      x: -13,
+      y: -14,
+      width: 26,
+      height: 26,
       filter: 'url(#marker-shadow)',
     }));
+    inner.appendChild(housePulse);
 
     const handle = DATA.meta.igHandle || '@tetangga.bandung';
     const igUsername = handle.replace(/^@/, '');
     const igUrl = `https://www.instagram.com/${igUsername}/`;
-    const pillW = Math.max(122, handle.length * 6.5 + 28);
+    const pillW = Math.max(78, handle.length * 4.2 + 18);
+    const pillX = -pillW / 2;
+    const pillY = 13;
 
-    // Native SVG <a> link on the IG handle pill so mobile browsers open Instagram app reliably (never popup-blocked!)
     const igLink = elSvg('a', {
       href: igUrl,
       target: '_blank',
@@ -479,31 +611,30 @@
     });
 
     igLink.appendChild(elSvg('rect', {
-      x: -pillW / 2,
-      y: 23,
+      x: pillX,
+      y: pillY,
       width: pillW,
-      height: 20,
-      rx: 10,
+      height: 13,
+      rx: 6.5,
       class: 'home-pill-bg',
     }));
 
-    // Subtle Instagram camera glyph inside the pill
     const igIcon = elSvg('g', {
-      transform: `translate(${(-pillW / 2 + 8).toFixed(1)}, 27.5) scale(0.46)`,
+      transform: `translate(${(pillX + 5).toFixed(1)}, ${(pillY + 2.7).toFixed(1)}) scale(0.31)`,
       fill: 'none',
       stroke: '#FFB804',
-      'stroke-width': '2.4',
+      'stroke-width': '2.6',
       'stroke-linecap': 'round',
       'stroke-linejoin': 'round',
     });
     igIcon.appendChild(elSvg('rect', { x: 2, y: 2, width: 20, height: 20, rx: 5, ry: 5 }));
     igIcon.appendChild(elSvg('circle', { cx: 12, cy: 12, r: 4.5 }));
-    igIcon.appendChild(elSvg('circle', { cx: 17.5, cy: 6.5, r: 1.2, fill: '#FFB804', stroke: 'none' }));
+    igIcon.appendChild(elSvg('circle', { cx: 17.5, cy: 6.5, r: 1.3, fill: '#FFB804', stroke: 'none' }));
     igLink.appendChild(igIcon);
 
     const txt = elSvg('text', {
-      x: 6,
-      y: 36.2,
+      x: pillX + pillW / 2 + 4.2,
+      y: pillY + 8.9,
       'text-anchor': 'middle',
       class: 'home-pill-text',
     });
@@ -527,9 +658,6 @@
       if (state.dragMoved) return;
       if (state.mode !== 'home') {
         returnToHome();
-      } else if (state.userPanned) {
-        SoundFX.playClick();
-        recenterHome();
       } else {
         SoundFX.playClick();
         window.open(igUrl, '_blank', 'noopener,noreferrer');
@@ -540,33 +668,12 @@
   }
 
   function renderPois() {
-    const dense = DATA.pois.length > 18;
-    const iconSize = dense ? 32 : 42;
+    const iconSize = 20;
     const halfIcon = iconSize / 2;
 
     for (const poi of DATA.pois) {
       const dx = poi.displayX;
       const dy = poi.displayY;
-      const offsetDist = Math.hypot(dx - poi.x, dy - poi.y);
-
-      if (offsetDist > 12) {
-        const lg = elSvg('g', { class: 'poi-leader-group' });
-        lg.appendChild(elSvg('line', {
-          x1: poi.x,
-          y1: poi.y,
-          x2: dx,
-          y2: dy,
-          class: 'poi-leader',
-        }));
-        lg.appendChild(elSvg('circle', {
-          cx: poi.x,
-          cy: poi.y,
-          r: 3.2,
-          class: 'poi-pin-dot',
-        }));
-        poiLeadersLayer.appendChild(lg);
-        leaderElements.set(poi.id, lg);
-      }
 
       const g = elSvg('g', {
         class: 'poi-marker',
@@ -577,20 +684,20 @@
         'aria-label': `${poi.displayName} — ${poi.description}`,
       });
 
-      const inner = elSvg('g', { class: 'poi-marker__inner' });
-
-      inner.appendChild(elSvg('circle', { cx: 0, cy: -2, r: dense ? 23 : 27, class: 'poi-target-ring' }));
-
-      inner.appendChild(elSvg('image', {
+      // Icon container (scales up cleanly on filter / hover)
+      const iconWrap = elSvg('g', { class: 'poi-icon-wrap' });
+      iconWrap.appendChild(elSvg('circle', { cx: 0, cy: 0, r: 13.5, class: 'poi-target-ring' }));
+      iconWrap.appendChild(elSvg('image', {
         href: poi.icon,
         x: -halfIcon,
-        y: -halfIcon - 3,
+        y: -halfIcon,
         width: iconSize,
         height: iconSize,
         filter: 'url(#marker-shadow)',
       }));
+      g.appendChild(iconWrap);
 
-      // Wrap long POI names cleanly into 1 or 2 compact lines
+      // Compact label group (positioned dynamically in 4 directions around the icon!)
       const name = poi.displayName;
       let lines = [name];
       if (name.length > 16 && name.includes(' ')) {
@@ -599,32 +706,37 @@
         lines = [words.slice(0, mid).join(' '), words.slice(mid).join(' ')];
       }
       const maxChars = Math.max(...lines.map((l) => l.length));
-      const boxW = Math.max(48, maxChars * (dense ? 5.6 : 6.2) + 14);
-      const boxH = lines.length === 1 ? (dense ? 16.5 : 18.5) : (dense ? 27 : 30);
-      const labelY = halfIcon - 2;
+      const boxW = Math.max(42, maxChars * 4.9 + 12);
+      const boxH = lines.length === 1 ? 15 : 24.5;
 
-      inner.appendChild(elSvg('rect', {
+      const labelGroup = elSvg('g', {
+        class: 'poi-label-group',
+        transform: `translate(0, ${(halfIcon + 4 + boxH / 2).toFixed(1)})`,
+      });
+
+      labelGroup.appendChild(elSvg('rect', {
         x: -boxW / 2,
-        y: labelY,
+        y: -boxH / 2,
         width: boxW,
         height: boxH,
-        rx: 6.5,
+        rx: 5.5,
         class: 'poi-label-bg',
       }));
 
       lines.forEach((line, idx) => {
+        const yOff = lines.length === 1 ? 3.1 : (-2.1 + idx * 10.2);
         const t = elSvg('text', {
           x: 0,
-          y: labelY + (dense ? 11.4 : 12.5) + idx * (dense ? 11 : 12),
+          y: yOff,
           'text-anchor': 'middle',
           class: 'poi-label-text',
-          style: dense ? 'font-size: 9.5px;' : '',
         });
         t.textContent = line;
-        inner.appendChild(t);
+        labelGroup.appendChild(t);
       });
 
-      g.appendChild(inner);
+      g.appendChild(labelGroup);
+      poiLabelMeta.set(poi.id, { labelGroup, w: boxW, h: boxH });
 
       const handleSelect = (e) => {
         e.stopPropagation();
@@ -745,24 +857,18 @@
   function updatePoiVisualStates(activeId, isOpened = false) {
     for (const poi of DATA.pois) {
       const el = poiElements.get(poi.id);
-      const leader = leaderElements.get(poi.id);
-      if (el) {
-        el.classList.remove('is-dimmed', 'is-target', 'is-opened');
-        if (activeId) {
-          if (poi.id === activeId) {
-            el.classList.add(isOpened ? 'is-opened' : 'is-target');
-            // Glide target POI directly onto its exact real road pin so walker walks right into it!
-            el.setAttribute('transform', `translate(${poi.x}, ${poi.y})`);
-          } else {
-            el.classList.add('is-dimmed');
-            el.setAttribute('transform', `translate(${poi.displayX}, ${poi.displayY})`);
-          }
+      if (!el) continue;
+      el.classList.remove('is-dimmed', 'is-target', 'is-opened');
+      if (activeId) {
+        if (poi.id === activeId) {
+          el.classList.add(isOpened ? 'is-opened' : 'is-target');
+          el.setAttribute('transform', `translate(${poi.x}, ${poi.y})`);
         } else {
+          el.classList.add('is-dimmed');
           el.setAttribute('transform', `translate(${poi.displayX}, ${poi.displayY})`);
         }
-      }
-      if (leader) {
-        leader.classList.toggle('is-walking-hidden', Boolean(activeId));
+      } else {
+        el.setAttribute('transform', `translate(${poi.displayX}, ${poi.displayY})`);
       }
     }
   }
@@ -783,8 +889,8 @@
 
     const cx = (minX + maxX) / 2;
     const cy = (minY + maxY) / 2;
-    const spanX = Math.max(165, (maxX - minX) + 120);
-    const spanY = Math.max(185, (maxY - minY) + 140);
+    const spanX = Math.max(155, (maxX - minX) + 115);
+    const spanY = Math.max(175, (maxY - minY) + 135);
 
     let w, h;
     if (spanX / spanY > aspect) {
@@ -807,13 +913,10 @@
 
     state.mode = 'walking';
     state.activePoi = poi;
-    state.userPanned = false;
-    recenterBtn.classList.add('is-hidden');
-
-    mapStage.classList.remove('is-detail');
+    state.semanticZoomOn = false;
+    mapStage.classList.remove('is-detail', 'is-semantic-zoom');
     mapStage.classList.add('is-walking');
 
-    // Slide top corporate blue/yellow bar + filter strip UP and hide!
     topBar.classList.add('is-hidden');
 
     updatePoiVisualStates(poi.id, false);
@@ -864,9 +967,8 @@
         facingLeft = sample.dx < 0;
       }
 
-      // Sync cartoon footsteps sound to every step bounce!
       const elapsed = now - startTime;
-      const stepPeriodMs = 215; // crisp lively cartoon step cadence
+      const stepPeriodMs = 215;
       const stepCount = Math.floor(elapsed / stepPeriodMs);
       if (stepCount > lastStepCount && rawT < 0.97) {
         lastStepCount = stepCount;
@@ -874,8 +976,8 @@
       }
 
       const stepPhase = (elapsed / stepPeriodMs) * Math.PI;
-      const bobY = -Math.abs(Math.sin(stepPhase)) * 5.4;
-      const tilt = Math.sin(stepPhase) * 7.0;
+      const bobY = -Math.abs(Math.sin(stepPhase)) * 4.8;
+      const tilt = Math.sin(stepPhase) * 6.8;
       const scaleX = facingLeft ? -1 : 1;
 
       walkerLayer.setAttribute('transform', `translate(${sample.x.toFixed(2)}, ${sample.y.toFixed(2)})`);
@@ -983,24 +1085,17 @@
 
     state.mode = 'home';
     state.activePoi = null;
-    state.userPanned = false;
 
     mapStage.classList.remove('is-walking', 'is-detail');
-    recenterBtn.classList.add('is-hidden');
-
-    // Slide the corporate top bar + filter bar BACK DOWN!
     topBar.classList.remove('is-hidden');
 
+    layoutVisibleLabels(state.activeFilter);
     state.homeViewBox = computeHomeViewBox(state.activeFilter);
-    animateCameraTo(state.homeViewBox, 640);
-    bottomPillText.textContent = 'Ketuk ikon tempat untuk mulai menjelajah';
-  }
+    animateCameraTo(state.homeViewBox, 620);
 
-  function recenterHome() {
-    state.userPanned = false;
-    recenterBtn.classList.add('is-hidden');
-    state.homeViewBox = computeHomeViewBox(state.activeFilter);
-    animateCameraTo(state.homeViewBox, 480);
+    bottomPillText.textContent = state.activeFilter === 'all'
+      ? 'Pilih kategori di atas atau ketuk ikon di peta'
+      : 'Ketuk tempat untuk melihat rute jalan kaki';
   }
 
   // ==================== PAN & ZOOM ====================
@@ -1030,16 +1125,14 @@
       if (state.pointers.size === 2 && state.pinchStartDist > 0) {
         const pts = Array.from(state.pointers.values());
         const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-        const factor = Math.max(0.45, Math.min(1.6, state.pinchStartDist / dist));
+        const factor = Math.max(0.4, Math.min(1.6, state.pinchStartDist / dist));
         const vb = state.pinchStartVB;
-        const newW = Math.max(260, Math.min(DATA.meta.svgSize * 1.15, vb.w * factor));
+        const newW = Math.max(220, Math.min(DATA.meta.svgSize * 1.1, vb.w * factor));
         const newH = newW * (vb.h / vb.w);
         const cx = vb.x + vb.w / 2;
         const cy = vb.y + vb.h / 2;
         applyViewBox({ x: cx - newW / 2, y: cy - newH / 2, w: newW, h: newH });
         state.dragMoved = true;
-        state.userPanned = true;
-        recenterBtn.classList.remove('is-hidden');
         return;
       }
 
@@ -1056,8 +1149,6 @@
             w: state.dragStartVB.w,
             h: state.dragStartVB.h,
           });
-          state.userPanned = true;
-          recenterBtn.classList.remove('is-hidden');
         }
       }
     });
@@ -1078,7 +1169,7 @@
       e.preventDefault();
       const factor = e.deltaY > 0 ? 1.1 : 0.9;
       const vb = state.viewBox;
-      const newW = Math.max(260, Math.min(DATA.meta.svgSize * 1.15, vb.w * factor));
+      const newW = Math.max(220, Math.min(DATA.meta.svgSize * 1.1, vb.w * factor));
       const newH = newW * (vb.h / vb.w);
       const rect = mapSvg.getBoundingClientRect();
       const mx = (e.clientX - rect.left) / rect.width;
@@ -1091,8 +1182,6 @@
         w: newW,
         h: newH,
       });
-      state.userPanned = true;
-      recenterBtn.classList.remove('is-hidden');
     }, { passive: false });
   }
 
@@ -1130,12 +1219,6 @@
     }
   });
 
-  recenterBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    SoundFX.playClick();
-    recenterHome();
-  });
-
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && state.mode !== 'home') {
       returnToHome();
@@ -1147,7 +1230,7 @@
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       state.homeViewBox = computeHomeViewBox(state.activeFilter);
-      if (state.mode === 'home' && !state.userPanned) {
+      if (state.mode === 'home') {
         applyViewBox(state.homeViewBox);
       } else if (state.mode === 'detail' && state.activePoi) {
         applyViewBox(computePoiZoomViewBox(state.activePoi));
@@ -1160,15 +1243,18 @@
     if (DATA.meta && DATA.meta.topBarText) {
       topBarText.textContent = DATA.meta.topBarText;
     }
+    mapStage.classList.add('is-all-icons-only');
     updateSoundButtonUI();
     renderFilterChips();
     renderRoads();
     renderHome();
     renderPois();
+    layoutVisibleLabels('all');
     setupPanZoom();
 
     state.homeViewBox = computeHomeViewBox('all');
     applyViewBox(state.homeViewBox);
+    bottomPillText.textContent = 'Pilih kategori di atas atau ketuk ikon di peta';
   }
 
   init();

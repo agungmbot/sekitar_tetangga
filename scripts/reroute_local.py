@@ -18,8 +18,10 @@ import json
 import math
 from collections import defaultdict
 from pathlib import Path
+import openpyxl
 
 ROOT = Path(__file__).resolve().parent.parent
+EXCEL_PATH = ROOT / "daftar_POI.xlsx"
 JSON_PATH = ROOT / "data" / "map-data.json"
 JS_PATH = ROOT / "data" / "map-data.js"
 
@@ -308,70 +310,59 @@ def dijkstra_route(src, dst, coords, adj):
     return pts, total_px, street_labels
 
 
-def estimate_poi_box(poi):
-    """Estimate SVG bounding box (width, height) of a POI icon + its 1-or-2-line label."""
-    name = poi.get("displayName", "")
-    lines = [name]
-    if len(name) > 16 and " " in name:
-        words = name.split(" ")
-        mid = (len(words) + 1) // 2
-        lines = [" ".join(words[:mid]), " ".join(words[mid:])]
-    max_chars = max(len(l) for l in lines)
-    w = max(46.0, max_chars * 5.3 + 14.0)
-    h = 34.0 + (15.5 if len(lines) == 1 else 25.5)
-    return w, h
-
-
-def resolve_icon_collisions(pois, home_xy):
-    """True 2D bounding-box anti-overlap solver so ALL 34 POI icons & labels stay 100% crisp and clickable."""
+def resolve_icon_collisions(pois, home_xy, min_dist=18.5, home_min_dist=22.0):
+    """
+    Ultra-tight micro-separation ONLY for icons that physically sit on the exact same
+    building/corner (< ~55m apart). Keeps ~80% of POIs at 0px offset (exact real location)
+    and nudges adjacent pairs just ~6-10px so they sit side-by-side cleanly without leader lines!
+    """
     nodes = [
-        {"id": "home", "x": home_xy[0], "y": home_xy[1], "ox": home_xy[0], "oy": home_xy[1], "w": 124.0, "h": 88.0, "fixed": True}
+        {"id": "home", "x": home_xy[0], "y": home_xy[1], "ox": home_xy[0], "oy": home_xy[1], "fixed": True}
     ]
     for p in pois:
-        w, h = estimate_poi_box(p)
-        nodes.append({"id": p["id"], "x": p["x"], "y": p["y"], "ox": p["x"], "oy": p["y"], "w": w + 8.0, "h": h + 6.0, "fixed": False})
+        nodes.append({"id": p["id"], "x": p["x"], "y": p["y"], "ox": p["x"], "oy": p["y"], "fixed": False})
 
-    for it in range(180):
+    for it in range(120):
         moved = False
         for i in range(len(nodes)):
             for j in range(i + 1, len(nodes)):
                 a, b = nodes[i], nodes[j]
                 dx = b["x"] - a["x"]
                 dy = b["y"] - a["y"]
-                req_x = (a["w"] + b["w"]) * 0.5
-                req_y = (a["h"] + b["h"]) * 0.5
-                ov_x = req_x - abs(dx)
-                ov_y = req_y - abs(dy)
-                if ov_x > 0 and ov_y > 0:
-                    if abs(dx) < 0.01 and abs(dy) < 0.01:
-                        dx, dy = 1.0, 0.7
-                    # Push along the axis of minimum penetration (smoothly blended)
-                    if ov_x < ov_y:
-                        sx = (1.0 if dx >= 0 else -1.0) * ov_x * 0.52
-                        sy = (1.0 if dy >= 0 else -1.0) * ov_y * 0.08
-                    else:
-                        sx = (1.0 if dx >= 0 else -1.0) * ov_x * 0.08
-                        sy = (1.0 if dy >= 0 else -1.0) * ov_y * 0.52
+                d = math.hypot(dx, dy)
+                req = home_min_dist if (a["fixed"] or b["fixed"]) else min_dist
+                if d < req:
+                    if d < 0.01:
+                        # Deterministic tiny side-by-side angle for same-building pairs
+                        dx, dy, d = 1.0, 0.35, 1.059
+                    push = (req - d) * 0.52
+                    ux, uy = dx / d, dy / d
                     if a["fixed"]:
-                        b["x"] += sx * 1.85
-                        b["y"] += sy * 1.85
+                        b["x"] += ux * push * 1.6
+                        b["y"] += uy * push * 1.6
                     elif b["fixed"]:
-                        a["x"] -= sx * 1.85
-                        a["y"] -= sy * 1.85
+                        a["x"] -= ux * push * 1.6
+                        a["y"] -= uy * push * 1.6
                     else:
-                        a["x"] -= sx
-                        a["y"] -= sy
-                        b["x"] += sx
-                        b["y"] += sy
+                        a["x"] -= ux * push
+                        a["y"] -= uy * push
+                        b["x"] += ux * push
+                        b["y"] += uy * push
                     moved = True
-        # Very gentle pull toward true coordinates only in early iterations
-        if it < 90:
+        # Strong pull back toward exact true coordinates so icons NEVER drift far
+        if it < 75:
             for n in nodes:
                 if not n["fixed"]:
-                    n["x"] += (n["ox"] - n["x"]) * 0.025
-                    n["y"] += (n["oy"] - n["y"]) * 0.025
+                    n["x"] += (n["ox"] - n["x"]) * 0.14
+                    n["y"] += (n["oy"] - n["y"]) * 0.14
         if not moved:
             break
+
+    # Also keep clear of the compact @tetangga.bandung pill directly below Home
+    for n in nodes:
+        if not n["fixed"]:
+            if abs(n["x"] - home_xy[0]) < 36 and 10 < (n["y"] - home_xy[1]) < 32:
+                n["y"] = home_xy[1] + 33.0
 
     pos_map = {n["id"]: (round(n["x"], 1), round(n["y"], 1)) for n in nodes}
     for p in pois:
@@ -380,8 +371,37 @@ def resolve_icon_collisions(pois, home_xy):
         p["displayY"] = dy
 
 
+def sync_excel_text(d):
+    """Sync latest Display Name, Deskripsi singkat, and Kategori edits from daftar_POI.xlsx."""
+    if not EXCEL_PATH.exists():
+        return
+    wb = openpyxl.load_workbook(EXCEL_PATH)
+    ws = wb.active
+    by_url = {}
+    for row in list(ws.iter_rows(values_only=True))[1:]:
+        if row and row[0] and row[3]:
+            by_url[str(row[3]).strip()] = (
+                str(row[0]).strip(),
+                str(row[1]).strip() if row[1] else "",
+                str(row[2]).strip() if row[2] else "",
+            )
+    updated = 0
+    for p in d.get("pois", []):
+        rec = by_url.get(p.get("mapsUrl", "").strip())
+        if rec:
+            name, desc, cat = rec
+            if p["displayName"] != name or p["description"] != desc or p["category"] != cat:
+                p["displayName"] = name
+                p["description"] = desc
+                p["category"] = cat
+                updated += 1
+    if updated:
+        print(f"[EXCEL] Synced {updated} updated text/description field(s) from daftar_POI.xlsx")
+
+
 def main():
     d = json.loads(JSON_PATH.read_text(encoding="utf-8"))
+    sync_excel_text(d)
     px_per_m = d["meta"]["pxPerMeter"]
     home = d["home"]
 

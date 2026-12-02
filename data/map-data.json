@@ -11,7 +11,7 @@
       800.0
     ],
     "overviewHalfSpan": [
-      667.5,
+      599.9,
       418.0
     ],
     "pxPerMeter": 0.3097,
@@ -126,8 +126,8 @@
           "trigger": 0.78
         }
       ],
-      "displayX": 740.2,
-      "displayY": 646.1
+      "displayX": 740.9,
+      "displayY": 793.2
     },
     {
       "id": "khoe-pek-goan-bloemenstad",
@@ -306,8 +306,8 @@
           "trigger": 0.92
         }
       ],
-      "displayX": 828.1,
-      "displayY": 991.2
+      "displayX": 785.6,
+      "displayY": 929.0
     },
     {
       "id": "more-bakery",
@@ -370,8 +370,8 @@
           "trigger": 0.695
         }
       ],
-      "displayX": 899.2,
-      "displayY": 728.2
+      "displayX": 809.1,
+      "displayY": 762.4
     },
     {
       "id": "sakoffie",
@@ -434,8 +434,8 @@
           "trigger": 0.758
         }
       ],
-      "displayX": 706.9,
-      "displayY": 728.2
+      "displayX": 792.3,
+      "displayY": 754.5
     },
     {
       "id": "tjilaki-9",
@@ -578,8 +578,8 @@
           "trigger": 0.857
         }
       ],
-      "displayX": 772.7,
-      "displayY": 928.9
+      "displayX": 771.7,
+      "displayY": 876.2
     },
     {
       "id": "boemi-mitoha",
@@ -714,8 +714,8 @@
           "trigger": 0.534
         }
       ],
-      "displayX": 593.3,
-      "displayY": 1033.9
+      "displayX": 682.1,
+      "displayY": 819.6
     },
     {
       "id": "hgl-modest",
@@ -850,8 +850,8 @@
           "trigger": 0.515
         }
       ],
-      "displayX": 667.0,
-      "displayY": 815.6
+      "displayX": 676.0,
+      "displayY": 841.4
     },
     {
       "id": "tempayan",
@@ -1118,8 +1118,8 @@
           "trigger": 0.362
         }
       ],
-      "displayX": 498.9,
-      "displayY": 994.2
+      "displayX": 553.0,
+      "displayY": 823.2
     },
     {
       "id": "pasar-cihapit",
@@ -1370,8 +1370,8 @@
           "trigger": 0.712
         }
       ],
-      "displayX": 425.8,
-      "displayY": 1048.8
+      "displayX": 559.7,
+      "displayY": 920.1
     },
     {
       "id": "halaman-terakhir",
@@ -1446,8 +1446,8 @@
           "trigger": 0.579
         }
       ],
-      "displayX": 988.5,
-      "displayY": 672.8
+      "displayX": 813.3,
+      "displayY": 742.2
     },
     {
       "id": "ayam-seruni",
@@ -1598,8 +1598,8 @@
           "trigger": 0.686
         }
       ],
-      "displayX": 547.2,
-      "displayY": 605.7
+      "displayX": 642.7,
+      "displayY": 763.0
     },
     {
       "id": "bakso-malang-asli-fortuna",
@@ -1934,8 +1934,8 @@
           "trigger": 0.92
         }
       ],
-      "displayX": 407.6,
-      "displayY": 829.6
+      "displayX": 505.6,
+      "displayY": 799.3
     },
     {
       "id": "toko-bubur-di-bawah-pohon-rindang",
@@ -2130,13 +2130,13 @@
           "trigger": 0.92
         }
       ],
-      "displayX": 522.2,
-      "displayY": 699.5
+      "displayX": 629.2,
+      "displayY": 786.3
     },
     {
       "id": "masjid-al-hikmah",
       "displayName": "Masjid Al Hikmah",
-      "description": "Cuma 3 menit jalan kaki",
+      "description": "Masjid terdekat",
       "category": "Masjid",
       "isHome": false,
       "icon": "assets/icons/masjid.png",
@@ -2186,8 +2186,8 @@
           "trigger": 0.22
         }
       ],
-      "displayX": 939.4,
-      "displayY": 949.8
+      "displayX": 809.1,
+      "displayY": 833.0
     },
     {
       "id": "masjid-pusdai",
@@ -2338,8 +2338,8 @@
           "trigger": 0.92
         }
       ],
-      "displayX": 673.0,
-      "displayY": 590.6
+      "displayX": 678.6,
+      "displayY": 643.0
     },
     {
       "id": "masjid-istiqamah",
@@ -2622,8 +2622,8 @@
           "trigger": 0.916
         }
       ],
-      "displayX": 403.2,
-      "displayY": 718.9
+      "displayX": 523.7,
+      "displayY": 795.3
     },
     {
       "id": "cuanki-sambal-hejo",
@@ -2886,8 +2886,8 @@
           "trigger": 0.361
         }
       ],
-      "displayX": 497.6,
-      "displayY": 779.4
+      "displayX": 541.3,
+      "displayY": 808.8
     },
     {
       "id": "kimia-farma-24-jam",
@@ -2974,8 +2974,8 @@
           "trigger": 0.908
         }
       ],
-      "displayX": 835.9,
-      "displayY": 640.5
+      "displayX": 780.8,
+      "displayY": 789.2
     },
     {
       "id": "kebab-baba-rafi-24-jam",
@@ -3062,8 +3062,8 @@
           "trigger": 0.913
         }
       ],
-      "displayX": 634.6,
-      "displayY": 666.4
+      "displayX": 764.1,
+      "displayY": 781.4
     },
     {
       "id": "sederhana",
@@ -3158,8 +3158,8 @@
           "trigger": 0.806
         }
       ],
-      "displayX": 629.3,
-      "displayY": 908.6
+      "displayX": 762.1,
+      "displayY": 810.1
     },
     {
       "id": "wheels-cafe",
@@ -3578,8 +3578,8 @@
           "trigger": 0.782
         }
       ],
-      "displayX": 324.9,
-      "displayY": 777.9
+      "displayX": 385.1,
+      "displayY": 831.1
     },
     {
       "id": "bagelicious",
@@ -3998,8 +3998,8 @@
           "trigger": 0.803
         }
       ],
-      "displayX": 341.1,
-      "displayY": 894.5
+      "displayX": 404.4,
+      "displayY": 841.7
     },
     {
       "id": "kopi-mandja-roastery",
@@ -4162,8 +4162,8 @@
           "trigger": 0.92
         }
       ],
-      "displayX": 673.9,
-      "displayY": 973.4
+      "displayX": 685.9,
+      "displayY": 857.4
     },
     {
       "id": "dapur-dahapati",
@@ -4930,8 +4930,8 @@
           "trigger": 0.92
         }
       ],
-      "displayX": 247.5,
-      "displayY": 840.3
+      "displayX": 315.1,
+      "displayY": 824.1
     },
     {
       "id": "mr-quilting",
@@ -5062,8 +5062,8 @@
           "trigger": 0.528
         }
       ],
-      "displayX": 601.9,
-      "displayY": 760.1
+      "displayX": 694.5,
+      "displayY": 839.8
     },
     {
       "id": "soes-merdeka",
@@ -5170,8 +5170,8 @@
           "trigger": 0.89
         }
       ],
-      "displayX": 705.8,
-      "displayY": 870.2
+      "displayX": 797.7,
+      "displayY": 856.4
     },
     {
       "id": "warung-nasi-teh-eneng",
@@ -5230,8 +5230,8 @@
           "trigger": 0.196
         }
       ],
-      "displayX": 802.8,
-      "displayY": 706.6
+      "displayX": 783.8,
+      "displayY": 770.9
     },
     {
       "id": "ketan-susu-bang-zul",
@@ -5406,8 +5406,8 @@
           "trigger": 0.448
         }
       ],
-      "displayX": 570.0,
-      "displayY": 845.0
+      "displayX": 650.2,
+      "displayY": 832.6
     },
     {
       "id": "nasi-mandhi-bosgil",
@@ -5714,8 +5714,8 @@
           "trigger": 0.92
         }
       ],
-      "displayX": 490.2,
-      "displayY": 891.1
+      "displayX": 514.7,
+      "displayY": 815.4
     },
     {
       "id": "pet-park",
@@ -5830,8 +5830,8 @@
           "trigger": 0.559
         }
       ],
-      "displayX": 562.6,
-      "displayY": 950.7
+      "displayX": 705.4,
+      "displayY": 805.3
     },
     {
       "id": "taman-lansia",
@@ -6062,8 +6062,8 @@
           "trigger": 0.494
         }
       ],
-      "displayX": 442.2,
-      "displayY": 635.2
+      "displayX": 506.5,
+      "displayY": 712.3
     },
     {
       "id": "taman-persib",
@@ -6170,8 +6170,8 @@
           "trigger": 0.864
         }
       ],
-      "displayX": 850.3,
-      "displayY": 892.4
+      "displayX": 820.6,
+      "displayY": 898.8
     }
   ],
   "roads": [
