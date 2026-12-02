@@ -1141,6 +1141,10 @@
         state.isDragging = false;
         const pts = Array.from(state.pointers.values());
         state.pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        state.pinchStartMid = {
+          x: (pts[0].x + pts[1].x) / 2,
+          y: (pts[0].y + pts[1].y) / 2,
+        };
         state.pinchStartVB = { ...state.viewBox };
       }
     });
@@ -1153,13 +1157,26 @@
       if (state.pointers.size === 2 && state.pinchStartDist > 0) {
         const pts = Array.from(state.pointers.values());
         const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-        const factor = Math.max(0.4, Math.min(1.6, state.pinchStartDist / dist));
+        const factor = Math.max(0.18, Math.min(2.6, state.pinchStartDist / Math.max(10, dist)));
         const vb = state.pinchStartVB;
-        const newW = Math.max(220, Math.min(DATA.meta.svgSize * 1.1, vb.w * factor));
+        // Allow up to ~3x deeper zoom (min viewBox width 75) so users can inspect icons super clearly!
+        const newW = Math.max(75, Math.min(DATA.meta.svgSize * 1.1, vb.w * factor));
         const newH = newW * (vb.h / vb.w);
-        const cx = vb.x + vb.w / 2;
-        const cy = vb.y + vb.h / 2;
-        applyViewBox({ x: cx - newW / 2, y: cy - newH / 2, w: newW, h: newH });
+        const rect = mapSvg.getBoundingClientRect();
+        const curMidX = (pts[0].x + pts[1].x) / 2;
+        const curMidY = (pts[0].y + pts[1].y) / 2;
+        const startRelX = (state.pinchStartMid.x - rect.left) / rect.width;
+        const startRelY = (state.pinchStartMid.y - rect.top) / rect.height;
+        const curRelX = (curMidX - rect.left) / rect.width;
+        const curRelY = (curMidY - rect.top) / rect.height;
+        const anchorWorldX = vb.x + vb.w * startRelX;
+        const anchorWorldY = vb.y + vb.h * startRelY;
+        applyViewBox({
+          x: anchorWorldX - newW * curRelX,
+          y: anchorWorldY - newH * curRelY,
+          w: newW,
+          h: newH,
+        });
         state.dragMoved = true;
         return;
       }
@@ -1195,9 +1212,9 @@
     mapSvg.addEventListener('wheel', (e) => {
       if (state.mode !== 'home') return;
       e.preventDefault();
-      const factor = e.deltaY > 0 ? 1.1 : 0.9;
+      const factor = e.deltaY > 0 ? 1.12 : 0.88;
       const vb = state.viewBox;
-      const newW = Math.max(220, Math.min(DATA.meta.svgSize * 1.1, vb.w * factor));
+      const newW = Math.max(75, Math.min(DATA.meta.svgSize * 1.1, vb.w * factor));
       const newH = newW * (vb.h / vb.w);
       const rect = mapSvg.getBoundingClientRect();
       const mx = (e.clientX - rect.left) / rect.width;
