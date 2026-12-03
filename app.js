@@ -7,7 +7,29 @@
     return;
   }
 
+  const CFG = DATA.config || {};
   const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  // Apply dynamic brand theme & metadata from config.json
+  function applyBrandConfig() {
+    if (CFG.pageTitle) document.title = CFG.pageTitle;
+    if (CFG.colors) {
+      const root = document.documentElement.style;
+      if (CFG.colors.primary) root.setProperty('--brand-blue', CFG.colors.primary);
+      if (CFG.colors.primaryDeep) root.setProperty('--brand-blue-deep', CFG.colors.primaryDeep);
+      if (CFG.colors.primarySoft) root.setProperty('--brand-blue-soft', CFG.colors.primarySoft);
+      if (CFG.colors.primaryTint) root.setProperty('--brand-blue-tint', CFG.colors.primaryTint);
+      if (CFG.colors.accent) root.setProperty('--brand-yellow', CFG.colors.accent);
+      if (CFG.colors.accentSoft) root.setProperty('--brand-yellow-soft', CFG.colors.accentSoft);
+    }
+    const ctaEl = document.getElementById('booking-cta');
+    if (ctaEl && CFG.whatsappNumber) {
+      const msg = encodeURIComponent(CFG.whatsappMessage || `Halo ${CFG.propertyName || ''}, saya tertarik untuk booking!`);
+      ctaEl.href = `https://wa.me/${String(CFG.whatsappNumber).replace(/[^\d]/g, '')}?text=${msg}`;
+      const txtEl = ctaEl.querySelector('.booking-cta__text');
+      if (txtEl && CFG.bookingButtonText) txtEl.textContent = CFG.bookingButtonText;
+    }
+  }
 
   // ==================== CARTOON SOUND EFFECTS (Web Audio API — 0 KB!) ====================
   const SoundFX = (() => {
@@ -162,17 +184,19 @@
   const soundIconOn = document.getElementById('sound-icon-on');
   const soundIconOff = document.getElementById('sound-icon-off');
 
-  // ==================== FILTER GROUPING ====================
-  const FILTER_GROUPS = [
-    { id: 'all', label: 'Semua', match: () => true },
-    { id: 'kopi', label: 'Kopi', cats: ['kopi', 'yogurt'] },
-    { id: 'makan', label: 'Makan', cats: ['masakan_indonesia', 'masakan_internasional', 'bakmi', 'bubur', 'dimsum', 'sate', 'kebab'] },
-    { id: 'kue', label: 'Kue & Jajan', cats: ['kue', 'roti', 'jajanan'] },
-    { id: 'belanja', label: 'Belanja', cats: ['belanja'] },
-    { id: 'taman', label: 'Taman', cats: ['taman'] },
-    { id: 'masjid', label: 'Masjid', cats: ['masjid'] },
-    { id: 'apotek', label: 'Apotek', cats: ['apotek'] },
-  ];
+  // ==================== FILTER GROUPING (from config.json) ====================
+  const FILTER_GROUPS = (CFG.filterGroups && CFG.filterGroups.length)
+    ? CFG.filterGroups
+    : [
+        { id: 'all', label: 'Semua' },
+        { id: 'kopi', label: 'Kopi', cats: ['kopi', 'yogurt'] },
+        { id: 'makan', label: 'Makan', cats: ['masakan_indonesia', 'masakan_internasional', 'bakmi', 'bubur', 'dimsum', 'sate', 'kebab'] },
+        { id: 'kue', label: 'Kue & Jajan', cats: ['kue', 'roti', 'jajanan'] },
+        { id: 'belanja', label: 'Belanja', cats: ['belanja'] },
+        { id: 'taman', label: 'Taman', cats: ['taman'] },
+        { id: 'masjid', label: 'Masjid', cats: ['masjid'] },
+        { id: 'apotek', label: 'Apotek', cats: ['apotek'] },
+      ];
 
   // Application State
   const state = {
@@ -223,7 +247,8 @@
     const km = poi.distanceKm;
     if (typeof km !== 'number') return '';
     const formatted = km < 1 ? km.toFixed(2).replace('.', ',') : km.toFixed(2).replace(/0$/, '').replace('.', ',');
-    return `${formatted} km dari TeTangGa`;
+    const shortName = CFG.shortName || CFG.propertyName || 'Home';
+    return `${formatted} km dari ${shortName}`;
   }
 
   function easeInOutCubic(t) {
@@ -424,20 +449,20 @@
         { ox: 0, oy: gap + lh * 1.4, bias: 22 },                               // Far-Bottom
       ];
 
-      // Explicit natural side anchors for the dense cluster beside Home so labels NEVER cross icons:
-      // - Sederhana -> South (slightly south-west so it stays clear of @tetangga.bandung)
-      // - Kebab Baba Rafi (24 jam) -> West (directly left of the kebab icon)
-      // - Warung Nasi Teh Eneng -> East (directly right of its rice plate icon)
-      // - Halaman Terakhir -> North (directly above its dimsum icon)
+      // Optional per-POI anchor overrides from config.json (keeps template generic for any Airbnb!)
+      const overrides = CFG.labelAnchorOverrides || {};
+      const ov = overrides[p.id];
       let lockedAnchor = null;
-      if (p.id === 'sederhana') {
-        lockedAnchor = { ox: -14, oy: gap + lh / 2 + 2 };
-      } else if (p.id === 'kebab-baba-rafi-24-jam') {
-        lockedAnchor = { ox: -(gap + w / 2 - 1), oy: -2 };
-      } else if (p.id === 'warung-nasi-teh-eneng') {
-        lockedAnchor = { ox: gap + w / 2 + 1, oy: -2 };
-      } else if (p.id === 'halaman-terakhir') {
-        lockedAnchor = { ox: 0, oy: -(gap + lh / 2) };
+      if (ov) {
+        if (ov.side === 'south') {
+          lockedAnchor = { ox: ov.ox || 0, oy: gap + lh / 2 + (ov.oyBonus || 0) };
+        } else if (ov.side === 'north') {
+          lockedAnchor = { ox: ov.ox || 0, oy: -(gap + lh / 2 + (ov.oyBonus || 0)) };
+        } else if (ov.side === 'west') {
+          lockedAnchor = { ox: -(gap + w / 2 - 1) + (ov.ox || 0), oy: ov.oy || 0 };
+        } else if (ov.side === 'east') {
+          lockedAnchor = { ox: (gap + w / 2 + 1) + (ov.ox || 0), oy: ov.oy || 0 };
+        }
       }
 
       let bestCand = lockedAnchor || candidates[0];
@@ -598,13 +623,14 @@
     }));
     inner.appendChild(housePulse);
 
-    const handle = DATA.meta.igHandle || '@tetangga.bandung';
+    const handle = CFG.igHandle || DATA.meta.igHandle || '@tetangga.bandung';
     const igUsername = handle.replace(/^@/, '');
-    const igUrl = `https://www.instagram.com/${igUsername}/`;
+    const igUrl = CFG.igUrl || `https://www.instagram.com/${igUsername}/`;
     const pillW = Math.max(78, handle.length * 4.2 + 18);
     const pillX = -pillW / 2;
     const pillY = 13;
 
+    const accentColor = (CFG.colors && CFG.colors.accent) || '#FFB804';
     const igLink = elSvg('a', {
       href: igUrl,
       target: '_blank',
@@ -625,14 +651,14 @@
     const igIcon = elSvg('g', {
       transform: `translate(${(pillX + 5).toFixed(1)}, ${(pillY + 2.7).toFixed(1)}) scale(0.31)`,
       fill: 'none',
-      stroke: '#FFB804',
+      stroke: accentColor,
       'stroke-width': '2.6',
       'stroke-linecap': 'round',
       'stroke-linejoin': 'round',
     });
     igIcon.appendChild(elSvg('rect', { x: 2, y: 2, width: 20, height: 20, rx: 5, ry: 5 }));
     igIcon.appendChild(elSvg('circle', { cx: 12, cy: 12, r: 4.5 }));
-    igIcon.appendChild(elSvg('circle', { cx: 17.5, cy: 6.5, r: 1.3, fill: '#FFB804', stroke: 'none' }));
+    igIcon.appendChild(elSvg('circle', { cx: 17.5, cy: 6.5, r: 1.3, fill: accentColor, stroke: 'none' }));
     igLink.appendChild(igIcon);
 
     const txt = elSvg('text', {
@@ -1078,7 +1104,8 @@
       const via = poi.streetLabels.map((s) => s.name).join(' → ');
       detailWalkNote.textContent = `Estimasi ~${poi.walkMinutes} menit jalan kaki • Lewat ${via}`;
     } else {
-      detailWalkNote.textContent = `Estimasi ~${poi.walkMinutes} menit jalan kaki dari @tetangga.bandung`;
+      const handle = CFG.igHandle || DATA.meta.igHandle || 'Home';
+      detailWalkNote.textContent = `Estimasi ~${poi.walkMinutes} menit jalan kaki dari ${handle}`;
     }
 
     detailBackdrop.classList.add('is-open');
@@ -1285,8 +1312,9 @@
 
   // ==================== INIT ====================
   function init() {
-    if (DATA.meta && DATA.meta.topBarText) {
-      topBarText.textContent = DATA.meta.topBarText;
+    applyBrandConfig();
+    if (CFG.topBarText || (DATA.meta && DATA.meta.topBarText)) {
+      topBarText.textContent = CFG.topBarText || DATA.meta.topBarText;
     }
     mapStage.classList.add('is-all-icons-only');
     updateSoundButtonUI();

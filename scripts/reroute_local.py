@@ -21,9 +21,16 @@ from pathlib import Path
 import openpyxl
 
 ROOT = Path(__file__).resolve().parent.parent
+CONFIG_PATH = ROOT / "config.json"
 EXCEL_PATH = ROOT / "daftar_POI.xlsx"
 JSON_PATH = ROOT / "data" / "map-data.json"
 JS_PATH = ROOT / "data" / "map-data.js"
+
+
+def load_config():
+    if CONFIG_PATH.exists():
+        return json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+    return {}
 
 
 def point_seg_project(px, py, ax, ay, bx, by):
@@ -36,72 +43,63 @@ def point_seg_project(px, py, ax, ay, bx, by):
     return qx, qy, t, math.hypot(px - qx, py - qy)
 
 
-def patch_local_osm_roads(roads, home, px_per_m):
+def patch_local_osm_roads(roads, home, px_per_m, apply_tetangga_patch=True):
     """
-    1. Connect north & south OSM stubs of Jl. Muararajeun Baru into a complete street
-       passing slightly east of TeTangGa Bandung (as in real life).
-    2. Name the intersecting unnamed OSM street 'Jl. Terusan Ciliwung'.
-    3. Prune distant unnamed alleys/paths so SVG stays ultra-lightweight (<3500 paths).
+    1. If apply_tetangga_patch is True (for TeTangGa Bandung), connect north & south OSM stubs
+       of Jl. Muararajeun Baru into a complete street and name Jl. Terusan Ciliwung.
+    2. Prune distant unnamed alleys/paths so SVG stays ultra-lightweight.
     """
     hx, hy = home["x"], home["y"]
 
-    # Locate north & south OSM stubs named 'Jl. Muararajeun Baru'
-    north_stub = None
-    south_stub = None
-    for r in roads:
-        if r.get("name", "").lower() == "jl. muararajeun baru":
-            avg_y = sum(p[1] for p in r["pts"]) / len(r["pts"])
-            if avg_y < hy:
-                north_stub = r
-            else:
-                south_stub = r
-
-    north_junc = None
-    south_junc = None
-    if north_stub:
-        # Point closest to Jl. Terusan Ciliwung (smallest y)
-        p_n = min(north_stub["pts"], key=lambda p: p[1])
-        north_junc = [round(p_n[0], 2), round(p_n[1], 2)]
-    if south_stub:
-        # Point closest to Jl. Brigjend Katamso (largest y)
-        p_s = max(south_stub["pts"], key=lambda p: p[1])
-        south_junc = [round(p_s[0], 2), round(p_s[1], 2)]
-
-    # Build continuous Jl. Muararajeun Baru from north_junc to south_junc (passing slightly east of Home!)
-    if north_junc and south_junc:
-        # Interpolate point on Jl. Muararajeun Baru right beside TeTangGa Bandung's gate
-        # Slight natural curve matching cuplikan peta tetangga bandung.png
-        nx, ny = north_junc
-        sx, sy = south_junc
-        t_gate = max(0.2, min(0.8, (hy - ny) / ((sy - ny) or 1.0)))
-        gx = round(nx + (sx - nx) * t_gate, 2)
-        gy = round(ny + (sy - ny) * t_gate, 2)
-        # Ensure gate on Jl. Muararajeun Baru is clearly east of Home (tucked-in house)
-        if gx - hx < 4.5:
-            gx = round(hx + 6.0, 2)
-
-        north_stub["tier"] = "minor"
-        north_stub["pts"] = [north_junc, [gx, gy], south_junc]
-        # Remove duplicate south stub so it isn't drawn twice
-        roads[:] = [r for r in roads if r is not south_stub]
-    elif north_junc:
-        nx, ny = north_junc
-        gx = round(hx + 6.5, 2)
-        gy = round(hy - 1.0, 2)
-        sx = round(gx + (gx - nx) * 1.15, 2)
-        sy = round(gy + (gy - ny) * 1.15, 2)
-        north_stub["tier"] = "minor"
-        north_stub["pts"] = [north_junc, [gx, gy], [sx, sy]]
-
-    # Name the unnamed OSM road passing through north_junc as 'Jl. Terusan Ciliwung'
-    if north_junc:
-        jx, jy = north_junc
+    if apply_tetangga_patch:
+        north_stub = None
+        south_stub = None
         for r in roads:
-            if r.get("name", ""):
-                continue
-            if any(math.hypot(x - jx, y - jy) < 3.5 for x, y in r["pts"]):
-                r["name"] = "Jl. Terusan Ciliwung"
-                r["tier"] = "medium"
+            if r.get("name", "").lower() == "jl. muararajeun baru":
+                avg_y = sum(p[1] for p in r["pts"]) / len(r["pts"])
+                if avg_y < hy:
+                    north_stub = r
+                else:
+                    south_stub = r
+
+        north_junc = None
+        south_junc = None
+        if north_stub:
+            p_n = min(north_stub["pts"], key=lambda p: p[1])
+            north_junc = [round(p_n[0], 2), round(p_n[1], 2)]
+        if south_stub:
+            p_s = max(south_stub["pts"], key=lambda p: p[1])
+            south_junc = [round(p_s[0], 2), round(p_s[1], 2)]
+
+        if north_junc and south_junc:
+            nx, ny = north_junc
+            sx, sy = south_junc
+            t_gate = max(0.2, min(0.8, (hy - ny) / ((sy - ny) or 1.0)))
+            gx = round(nx + (sx - nx) * t_gate, 2)
+            gy = round(ny + (sy - ny) * t_gate, 2)
+            if gx - hx < 4.5:
+                gx = round(hx + 6.0, 2)
+
+            north_stub["tier"] = "minor"
+            north_stub["pts"] = [north_junc, [gx, gy], south_junc]
+            roads[:] = [r for r in roads if r is not south_stub]
+        elif north_junc:
+            nx, ny = north_junc
+            gx = round(hx + 6.5, 2)
+            gy = round(hy - 1.0, 2)
+            sx = round(gx + (gx - nx) * 1.15, 2)
+            sy = round(gy + (gy - ny) * 1.15, 2)
+            north_stub["tier"] = "minor"
+            north_stub["pts"] = [north_junc, [gx, gy], [sx, sy]]
+
+        if north_junc:
+            jx, jy = north_junc
+            for r in roads:
+                if r.get("name", ""):
+                    continue
+                if any(math.hypot(x - jx, y - jy) < 3.5 for x, y in r["pts"]):
+                    r["name"] = "Jl. Terusan Ciliwung"
+                    r["tier"] = "medium"
 
     # Prune far-away unnamed alleys/footpaths (> 420m from Home) to keep SVG fast & clean
     keep_radius_px = 420.0 * px_per_m
@@ -400,16 +398,30 @@ def sync_excel_text(d):
 
 
 def main():
+    cfg = load_config()
+    routing_cfg = cfg.get("routing", {})
     d = json.loads(JSON_PATH.read_text(encoding="utf-8"))
+    if cfg:
+        d["config"] = cfg
+        # Keep meta aligned with config.json
+        d["meta"]["title"] = f"Sekitar {cfg.get('propertyName', 'Airbnb')}"
+        d["meta"]["igHandle"] = cfg.get("igHandle", d["meta"].get("igHandle", ""))
+        d["meta"]["topBarText"] = cfg.get("topBarText", d["meta"].get("topBarText", ""))
+        if cfg.get("colors"):
+            d["meta"]["brandBlue"] = cfg["colors"].get("primary", d["meta"].get("brandBlue", "#003048"))
+            d["meta"]["brandYellow"] = cfg["colors"].get("accent", d["meta"].get("brandYellow", "#FFB804"))
+
     sync_excel_text(d)
     px_per_m = d["meta"]["pxPerMeter"]
     home = d["home"]
 
     orig_count = len(d["roads"])
-    d["roads"] = patch_local_osm_roads(d["roads"], home, px_per_m)
-    print(f"[ROADS] Patched Jl. Muararajeun Baru & Jl. Terusan Ciliwung | pruned {orig_count} -> {len(d['roads'])} crisp roads")
+    apply_tb_patch = bool(routing_cfg.get("patchTetanggaBandungOsm", False))
+    d["roads"] = patch_local_osm_roads(d["roads"], home, px_per_m, apply_tetangga_patch=apply_tb_patch)
+    print(f"[ROADS] Processed local roads (patch_tb={apply_tb_patch}) | {orig_count} -> {len(d['roads'])} crisp roads")
 
     base_coords, base_adj, base_segments = build_walkable_graph(d["roads"])
+    req_street = routing_cfg.get("homeRequireStreet") or None
     home_nid, hqx, hqy = snap_point_to_graph(
         home["x"],
         home["y"],
@@ -417,7 +429,7 @@ def main():
         base_coords,
         base_adj,
         base_segments,
-        require_street="Jl. Muararajeun Baru",
+        require_street=req_street,
     )
     print(f"[HOME] Tucked at ({home['x']}, {home['y']}) -> exits east onto Jl. Muararajeun Baru at ({hqx}, {hqy})")
 

@@ -1,0 +1,40 @@
+{
+  "propertyName": "TeTangGa Bandung",
+  "shortName": "TeTangGa",
+  "pageTitle": "Sekitar TeTangGa Bandung — Jelajahi Sekitar @tetangga.bandung",
+  "metaDescription": "Jelajahi berbagai tempat ngopi, kuliner, roti, kue, belanja, taman, dan masjid dalam walking distance di sekitar TeTangGa Bandung.",
+  "topBarText": "Di sekitar TeTangGa Bandung ada apa aja ya?",
+  "igHandle": "@tetangga.bandung",
+  "igUrl": "https://www.instagram.com/tetangga.bandung/",
+  "whatsappNumber": "628157114356",
+  "whatsappMessage": "Halo TeTangGa Bandung, saya tertarik untuk booking menginap!",
+  "bookingButtonText": "Booking Sekarang!",
+  "colors": {
+    "primary": "#003048",
+    "primaryDeep": "#002235",
+    "primarySoft": "#0A4666",
+    "primaryTint": "#E6EFF4",
+    "accent": "#FFB804",
+    "accentSoft": "#FFF4D1"
+  },
+  "filterGroups": [
+    { "id": "all", "label": "Semua" },
+    { "id": "kopi", "label": "Kopi", "cats": ["kopi", "yogurt"] },
+    { "id": "makan", "label": "Makan", "cats": ["masakan_indonesia", "masakan_internasional", "bakmi", "bubur", "dimsum", "sate", "kebab"] },
+    { "id": "kue", "label": "Kue & Jajan", "cats": ["kue", "roti", "jajanan"] },
+    { "id": "belanja", "label": "Belanja", "cats": ["belanja"] },
+    { "id": "taman", "label": "Taman", "cats": ["taman"] },
+    { "id": "masjid", "label": "Masjid", "cats": ["masjid"] },
+    { "id": "apotek", "label": "Apotek", "cats": ["apotek"] }
+  ],
+  "labelAnchorOverrides": {
+    "sederhana": { "side": "south", "ox": -14, "oyBonus": 2 },
+    "kebab-baba-rafi-24-jam": { "side": "west", "oy": -2 },
+    "warung-nasi-teh-eneng": { "side": "east", "oy": -2 },
+    "halaman-terakhir": { "side": "north" }
+  },
+  "routing": {
+    "homeRequireStreet": "Jl. Muararajeun Baru",
+    "patchTetanggaBandungOsm": true
+  }
+}
