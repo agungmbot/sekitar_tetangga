@@ -15,7 +15,7 @@
       428.4
     ],
     "pxPerMeter": 0.2208,
-    "generatedAt": "2026-12-03T06:06:55"
+    "generatedAt": "2026-12-03T08:48:36"
   },
   "home": {
     "id": "tetangga-bandung",
@@ -1570,8 +1570,8 @@
           "trigger": 0.685
         }
       ],
-      "displayX": 687.9,
-      "displayY": 773.6
+      "displayX": 688.1,
+      "displayY": 772.3
     },
     {
       "id": "bakso-malang-asli-fortuna",
@@ -2086,8 +2086,8 @@
           "trigger": 0.92
         }
       ],
-      "displayX": 678.3,
-      "displayY": 790.2
+      "displayX": 686.3,
+      "displayY": 790.7
     },
     {
       "id": "masjid-al-hikmah",
@@ -3077,9 +3077,9 @@
       "id": "wheels-cafe",
       "displayName": "Wheels Cafe",
       "description": "Wajib coba es krim kopinya",
-      "category": "Kopi",
+      "category": "Masakan_internasional",
       "isHome": false,
-      "icon": "assets/icons/kopi.png",
+      "icon": "assets/icons/masakan_internasional.png",
       "mapsUrl": "https://maps.app.goo.gl/rgqUsg4Sq7PBVJAj9",
       "resolvedUrl": "https://www.google.com/maps/place/Wheels+Coffee+Roasters+-+Heritage+Lifestyle+Hub+(Riau)/@-6.9055863,107.6148107,17z/data=!4m6!3m5!1s0x2e68e7fc025a7c4f:0x51866d7aeed93924!8m2!3d-6.9055863!4d107.617391!16s%2Fg%2F11trntz3xz?entry=tts&g_ep=EgoyMDI2MTEyMy4wIOC7DCoASAFQAw%3D%3D&skid=01371a22-7ad9-4152-8bd4-5c4936cf9010",
       "lat": -6.9055863,
@@ -5850,8 +5850,8 @@
           "trigger": 0.493
         }
       ],
-      "displayX": 590.8,
-      "displayY": 737.5
+      "displayX": 588.5,
+      "displayY": 738.8
     },
     {
       "id": "taman-persib",
@@ -8897,9 +8897,9 @@
       "id": "bellamie-boulangerie",
       "displayName": "Bellamie Boulangerie",
       "description": "Kopi ada, makanan berat juga ada",
-      "category": "Kopi",
+      "category": "Masakan_internasional",
       "isHome": false,
-      "icon": "assets/icons/kopi.png",
+      "icon": "assets/icons/masakan_internasional.png",
       "mapsUrl": "https://maps.app.goo.gl/NZQCZcXHFniYwYxcA",
       "resolvedUrl": "https://www.google.com/maps/place/Bellamie+Boulangerie/@-6.9051826,107.6158886,17z/data=!4m6!3m5!1s0x2e68e7ca9d0b8e03:0x58436137bdde68ab!8m2!3d-6.9068959!4d107.6237194!16s%2Fg%2F11bt_jlk8s?entry=tts&g_ep=EgoyMDI2MTEzMC4wIOC7DCoASAFQAw%3D%3D&skid=95d89379-0bf2-4273-93ed-8c838d4e18d5",
       "lat": -6.9068959,
@@ -11728,6 +11728,886 @@
       ],
       "displayX": 465.6,
       "displayY": 1046.0
+    },
+    {
+      "id": "yogurt-cisangkuy",
+      "displayName": "Yogurt Cisangkuy",
+      "description": "Tempat nongkrong favorit warga",
+      "category": "Yogurt",
+      "isHome": false,
+      "icon": "assets/icons/yogurt.png",
+      "mapsUrl": "https://maps.app.goo.gl/2d32CubMGcFNXFn9A",
+      "resolvedUrl": "https://www.google.com/maps/place/Yoghurt+Cisangkuy/@-6.901859,107.6214113,17z/data=!4m6!3m5!1s0x2e68e64cae9bd161:0x129b533a9e14c4fa!8m2!3d-6.901859!4d107.6214113!16s%2Fg%2F1tht3rwz?entry=tts&g_ep=EgoyMDI2MTEzMC4wIOC7DCoASAFQAw%3D%3D&skid=a6663458-685d-4de4-83b7-d0e5dd334ffc",
+      "lat": -6.901859,
+      "lng": 107.6214113,
+      "gmapsTitle": "Yoghurt Cisangkuy",
+      "gmapsAddress": "Jl. Cisangkuy No.66, Citarum, Kec. Bandung Wetan, Kota Bandung, Jawa Barat 40115",
+      "gmapsSubtitle": "★★★★☆ · Toko Olahan Susu",
+      "thumbnail": "assets/thumbs/yogurt-cisangkuy.jpg",
+      "manualDistance": null,
+      "x": 602.3,
+      "y": 730.73,
+      "distanceMeters": 1180,
+      "distanceKm": 1.18,
+      "walkMinutes": 16,
+      "routePoints": [
+        [
+          800.0,
+          800.0
+        ],
+        [
+          803.56,
+          797.44
+        ],
+        [
+          789.4,
+          777.7
+        ],
+        [
+          786.7,
+          779.1
+        ],
+        [
+          776.0,
+          786.3
+        ],
+        [
+          775.1,
+          786.9
+        ],
+        [
+          773.0,
+          787.0
+        ],
+        [
+          770.9,
+          788.4
+        ],
+        [
+          753.9,
+          799.2
+        ],
+        [
+          740.1,
+          808.2
+        ],
+        [
+          735.9,
+          805.1
+        ],
+        [
+          735.6,
+          804.2
+        ],
+        [
+          733.1,
+          799.5
+        ],
+        [
+          731.0,
+          796.2
+        ],
+        [
+          727.9,
+          792.7
+        ],
+        [
+          723.0,
+          788.3
+        ],
+        [
+          717.7,
+          785.4
+        ],
+        [
+          712.7,
+          783.2
+        ],
+        [
+          707.6,
+          781.2
+        ],
+        [
+          700.1,
+          779.0
+        ],
+        [
+          690.2,
+          776.5
+        ],
+        [
+          685.6,
+          775.5
+        ],
+        [
+          680.3,
+          774.8
+        ],
+        [
+          673.6,
+          774.0
+        ],
+        [
+          666.3,
+          773.2
+        ],
+        [
+          664.2,
+          772.9
+        ],
+        [
+          662.4,
+          772.4
+        ],
+        [
+          653.8,
+          768.2
+        ],
+        [
+          652.0,
+          767.6
+        ],
+        [
+          646.2,
+          766.0
+        ],
+        [
+          642.6,
+          765.3
+        ],
+        [
+          638.0,
+          764.2
+        ],
+        [
+          632.9,
+          762.5
+        ],
+        [
+          623.4,
+          758.1
+        ],
+        [
+          623.2,
+          758.0
+        ],
+        [
+          620.7,
+          756.7
+        ],
+        [
+          618.5,
+          755.5
+        ],
+        [
+          614.4,
+          752.8
+        ],
+        [
+          611.1,
+          750.1
+        ],
+        [
+          604.1,
+          742.9
+        ],
+        [
+          598.0,
+          734.9
+        ],
+        [
+          597.28,
+          733.67
+        ],
+        [
+          602.3,
+          730.73
+        ]
+      ],
+      "streetLabels": [
+        {
+          "name": "Jl. Muararajeun Baru",
+          "x": 802.4,
+          "y": 768.4,
+          "anchorX": 789.4,
+          "anchorY": 777.7,
+          "trigger": 0.05
+        },
+        {
+          "name": "Jl. Terusan Ciliwung",
+          "x": 767.3,
+          "y": 772.8,
+          "anchorX": 776.0,
+          "anchorY": 786.3,
+          "trigger": 0.112
+        },
+        {
+          "name": "Jl. Ciliwung",
+          "x": 745.2,
+          "y": 785.8,
+          "anchorX": 753.9,
+          "anchorY": 799.2,
+          "trigger": 0.208
+        },
+        {
+          "name": "Jl. Cisangkuy",
+          "x": 669.7,
+          "y": 758.2,
+          "anchorX": 662.4,
+          "anchorY": 772.4,
+          "trigger": 0.494
+        }
+      ],
+      "displayX": 604.5,
+      "displayY": 729.4
+    },
+    {
+      "id": "abah-harja",
+      "displayName": "Abah Harja",
+      "description": "Sajian tradisional penuh selera",
+      "category": "Masakan_Indonesia",
+      "isHome": false,
+      "icon": "assets/icons/masakan_indonesia.png",
+      "mapsUrl": "https://maps.app.goo.gl/BGdu1fHJaCUbeFJk6",
+      "resolvedUrl": "https://www.google.com/maps/place/Rumah+Makan+Abah+Harja+Dago/@-6.9011805,107.6100446,19z/data=!4m6!3m5!1s0x2e68e72466d9ad05:0x2a91dd12308fd7dc!8m2!3d-6.9011805!4d107.6100446!16s%2Fg%2F11p29j7z33?entry=tts&g_ep=EgoyMDI2MTEzMC4wIOC7DCoASAFQAw%3D%3D&skid=93864a93-66a3-4808-8fbb-7e39bf72f7ed",
+      "lat": -6.9011805,
+      "lng": 107.6100446,
+      "gmapsTitle": "Rumah Makan Abah Harja Dago",
+      "gmapsAddress": "Jl. Sawunggaling No.10, Tamansari, Kec. Bandung Wetan, Kota Bandung, Jawa Barat 40116",
+      "gmapsSubtitle": "★★★★★ · Restoran Sunda",
+      "thumbnail": "assets/thumbs/abah-harja.jpg",
+      "manualDistance": null,
+      "x": 324.9,
+      "y": 714.08,
+      "distanceMeters": 2764,
+      "distanceKm": 2.76,
+      "walkMinutes": 37,
+      "routePoints": [
+        [
+          800.0,
+          800.0
+        ],
+        [
+          803.56,
+          797.44
+        ],
+        [
+          789.4,
+          777.7
+        ],
+        [
+          786.7,
+          779.1
+        ],
+        [
+          776.0,
+          786.3
+        ],
+        [
+          775.1,
+          786.9
+        ],
+        [
+          773.0,
+          787.0
+        ],
+        [
+          770.9,
+          788.4
+        ],
+        [
+          753.9,
+          799.2
+        ],
+        [
+          740.1,
+          808.2
+        ],
+        [
+          737.5,
+          808.2
+        ],
+        [
+          736.6,
+          808.1
+        ],
+        [
+          734.2,
+          807.3
+        ],
+        [
+          729.4,
+          806.4
+        ],
+        [
+          726.3,
+          804.1
+        ],
+        [
+          724.5,
+          802.9
+        ],
+        [
+          721.5,
+          800.8
+        ],
+        [
+          719.2,
+          799.5
+        ],
+        [
+          716.0,
+          797.8
+        ],
+        [
+          705.5,
+          793.2
+        ],
+        [
+          699.1,
+          790.7
+        ],
+        [
+          691.9,
+          788.6
+        ],
+        [
+          688.4,
+          787.6
+        ],
+        [
+          677.1,
+          785.6
+        ],
+        [
+          672.2,
+          784.9
+        ],
+        [
+          660.0,
+          783.0
+        ],
+        [
+          656.8,
+          782.5
+        ],
+        [
+          652.5,
+          781.0
+        ],
+        [
+          650.8,
+          780.1
+        ],
+        [
+          649.8,
+          779.5
+        ],
+        [
+          645.8,
+          777.5
+        ],
+        [
+          643.9,
+          776.9
+        ],
+        [
+          629.7,
+          773.4
+        ],
+        [
+          628.3,
+          773.1
+        ],
+        [
+          621.6,
+          770.4
+        ],
+        [
+          615.5,
+          767.4
+        ],
+        [
+          606.4,
+          760.9
+        ],
+        [
+          591.1,
+          776.3
+        ],
+        [
+          586.2,
+          781.2
+        ],
+        [
+          584.6,
+          782.9
+        ],
+        [
+          578.0,
+          790.5
+        ],
+        [
+          576.5,
+          792.2
+        ],
+        [
+          570.9,
+          798.0
+        ],
+        [
+          569.9,
+          798.0
+        ],
+        [
+          567.2,
+          798.0
+        ],
+        [
+          519.2,
+          799.1
+        ],
+        [
+          490.6,
+          799.7
+        ],
+        [
+          489.0,
+          799.8
+        ],
+        [
+          486.6,
+          803.8
+        ],
+        [
+          484.6,
+          806.9
+        ],
+        [
+          482.7,
+          811.7
+        ],
+        [
+          469.6,
+          811.8
+        ],
+        [
+          469.1,
+          808.1
+        ],
+        [
+          467.7,
+          803.8
+        ],
+        [
+          461.3,
+          793.7
+        ],
+        [
+          460.0,
+          791.7
+        ],
+        [
+          455.2,
+          784.1
+        ],
+        [
+          451.4,
+          778.5
+        ],
+        [
+          447.3,
+          773.6
+        ],
+        [
+          443.1,
+          772.0
+        ],
+        [
+          439.3,
+          770.5
+        ],
+        [
+          431.4,
+          767.0
+        ],
+        [
+          429.0,
+          765.5
+        ],
+        [
+          425.1,
+          762.6
+        ],
+        [
+          414.8,
+          754.8
+        ],
+        [
+          413.4,
+          754.4
+        ],
+        [
+          409.8,
+          752.3
+        ],
+        [
+          409.4,
+          751.4
+        ],
+        [
+          380.4,
+          748.6
+        ],
+        [
+          376.1,
+          748.0
+        ],
+        [
+          370.2,
+          746.6
+        ],
+        [
+          367.4,
+          745.8
+        ],
+        [
+          363.2,
+          746.9
+        ],
+        [
+          361.4,
+          746.6
+        ],
+        [
+          358.1,
+          754.6
+        ],
+        [
+          357.2,
+          754.2
+        ],
+        [
+          347.4,
+          750.0
+        ],
+        [
+          338.4,
+          749.3
+        ],
+        [
+          337.6,
+          749.3
+        ],
+        [
+          331.0,
+          748.8
+        ],
+        [
+          329.5,
+          748.7
+        ],
+        [
+          326.2,
+          746.5
+        ],
+        [
+          318.7,
+          722.1
+        ],
+        [
+          316.99,
+          716.5
+        ],
+        [
+          324.9,
+          714.08
+        ]
+      ],
+      "streetLabels": [
+        {
+          "name": "Jl. Muararajeun Baru",
+          "x": 802.4,
+          "y": 768.4,
+          "anchorX": 789.4,
+          "anchorY": 777.7,
+          "trigger": 0.05
+        },
+        {
+          "name": "Jl. Terusan Ciliwung",
+          "x": 767.3,
+          "y": 772.8,
+          "anchorX": 776.0,
+          "anchorY": 786.3,
+          "trigger": 0.05
+        },
+        {
+          "name": "Jl. Ciliwung",
+          "x": 745.2,
+          "y": 785.8,
+          "anchorX": 753.9,
+          "anchorY": 799.2,
+          "trigger": 0.087
+        },
+        {
+          "name": "Jl. Cilaki",
+          "x": 665.6,
+          "y": 768.0,
+          "anchorX": 660.0,
+          "anchorY": 783.0,
+          "trigger": 0.205
+        },
+        {
+          "name": "Jl. Cimanuk",
+          "x": 573.0,
+          "y": 771.8,
+          "anchorX": 584.6,
+          "anchorY": 782.9,
+          "trigger": 0.395
+        },
+        {
+          "name": "Jl. Progo",
+          "x": 565.8,
+          "y": 782.1,
+          "anchorX": 567.2,
+          "anchorY": 798.0,
+          "trigger": 0.484
+        },
+        {
+          "name": "Jl. Bahureksa",
+          "x": 469.5,
+          "y": 795.8,
+          "anchorX": 469.6,
+          "anchorY": 811.8,
+          "trigger": 0.629
+        },
+        {
+          "name": "Jl. Sultan Tirtayasa",
+          "x": 440.1,
+          "y": 753.6,
+          "anchorX": 431.4,
+          "anchorY": 767.0,
+          "trigger": 0.695
+        },
+        {
+          "name": "Jl. Ir. H. Djuanda",
+          "x": 343.3,
+          "y": 748.5,
+          "anchorX": 358.1,
+          "anchorY": 754.6,
+          "trigger": 0.88
+        },
+        {
+          "name": "Jl. Rangga Gadang",
+          "x": 341.6,
+          "y": 733.6,
+          "anchorX": 338.4,
+          "anchorY": 749.3,
+          "trigger": 0.902
+        },
+        {
+          "name": "Jl. Sawunggaling",
+          "x": 334.0,
+          "y": 717.4,
+          "anchorX": 318.7,
+          "anchorY": 722.1,
+          "trigger": 0.92
+        }
+      ],
+      "displayX": 324.9,
+      "displayY": 714.1
+    },
+    {
+      "id": "sate-khas-abah",
+      "displayName": "Sate Khas Abah",
+      "description": "Bebas meracik bumbu sate sesuai selera",
+      "category": "Sate",
+      "isHome": false,
+      "icon": "assets/icons/sate.png",
+      "mapsUrl": "https://maps.app.goo.gl/cJjPhotLh1U8bx946",
+      "resolvedUrl": "https://www.google.com/maps/place/Sate+Khas+Abah+Asli/@-6.9044201,107.6247314,20z/data=!4m6!3m5!1s0x2e68e7b901f2b8cb:0x87d38fa13e773e48!8m2!3d-6.9043367!4d107.6244302!16s%2Fg%2F11w93z4n1t?entry=tts&g_ep=EgoyMDI2MTEzMC4wIOC7DCoASAFQAw%3D%3D&skid=b6b2888e-0428-472b-82e2-9b58d243c080",
+      "lat": -6.9043367,
+      "lng": 107.6244302,
+      "gmapsTitle": "Sate Khas Abah Asli",
+      "gmapsAddress": "Jl. Taman Cibeunying Utara No.24, Cihapit, Kec. Bandung Wetan, Kota Bandung, Jawa Barat 40132",
+      "gmapsSubtitle": "★★★★★ · Restoran Sate",
+      "thumbnail": "assets/thumbs/sate-khas-abah.jpg",
+      "manualDistance": null,
+      "x": 675.98,
+      "y": 791.54,
+      "distanceMeters": 777,
+      "distanceKm": 0.78,
+      "walkMinutes": 10,
+      "routePoints": [
+        [
+          800.0,
+          800.0
+        ],
+        [
+          803.56,
+          797.44
+        ],
+        [
+          789.4,
+          777.7
+        ],
+        [
+          786.7,
+          779.1
+        ],
+        [
+          776.0,
+          786.3
+        ],
+        [
+          775.1,
+          786.9
+        ],
+        [
+          773.0,
+          787.0
+        ],
+        [
+          770.9,
+          788.4
+        ],
+        [
+          753.9,
+          799.2
+        ],
+        [
+          740.1,
+          808.2
+        ],
+        [
+          737.5,
+          808.2
+        ],
+        [
+          736.6,
+          808.1
+        ],
+        [
+          734.2,
+          807.3
+        ],
+        [
+          729.4,
+          806.4
+        ],
+        [
+          726.3,
+          804.1
+        ],
+        [
+          724.5,
+          802.9
+        ],
+        [
+          721.5,
+          800.8
+        ],
+        [
+          719.2,
+          799.5
+        ],
+        [
+          716.0,
+          797.8
+        ],
+        [
+          705.5,
+          793.2
+        ],
+        [
+          699.1,
+          790.7
+        ],
+        [
+          691.9,
+          788.6
+        ],
+        [
+          688.4,
+          787.6
+        ],
+        [
+          677.1,
+          785.6
+        ],
+        [
+          672.2,
+          784.9
+        ],
+        [
+          671.4,
+          787.0
+        ],
+        [
+          671.3,
+          788.9
+        ],
+        [
+          671.9,
+          790.4
+        ],
+        [
+          672.4,
+          791.7
+        ],
+        [
+          672.94,
+          792.9
+        ],
+        [
+          675.98,
+          791.54
+        ]
+      ],
+      "streetLabels": [
+        {
+          "name": "Jl. Muararajeun Baru",
+          "x": 802.4,
+          "y": 768.4,
+          "anchorX": 789.4,
+          "anchorY": 777.7,
+          "trigger": 0.05
+        },
+        {
+          "name": "Jl. Terusan Ciliwung",
+          "x": 767.3,
+          "y": 772.8,
+          "anchorX": 776.0,
+          "anchorY": 786.3,
+          "trigger": 0.171
+        },
+        {
+          "name": "Jl. Ciliwung",
+          "x": 745.2,
+          "y": 785.8,
+          "anchorX": 753.9,
+          "anchorY": 799.2,
+          "trigger": 0.318
+        },
+        {
+          "name": "Jl. Cilaki",
+          "x": 711.1,
+          "y": 778.2,
+          "anchorX": 705.5,
+          "anchorY": 793.2,
+          "trigger": 0.654
+        },
+        {
+          "name": "Jl. Taman Cibeunying Utara",
+          "x": 656.0,
+          "y": 791.9,
+          "anchorX": 671.9,
+          "anchorY": 790.4,
+          "trigger": 0.92
+        }
+      ],
+      "displayX": 667.8,
+      "displayY": 792.4
     }
   ],
   "roads": [

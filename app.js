@@ -165,8 +165,8 @@
   // ==================== FILTER GROUPING ====================
   const FILTER_GROUPS = [
     { id: 'all', label: 'Semua', match: () => true },
-    { id: 'kopi', label: 'Kopi', cats: ['kopi'] },
-    { id: 'makan', label: 'Makan', cats: ['masakan_indonesia', 'bakmi', 'bubur', 'dimsum', 'sate', 'kebab'] },
+    { id: 'kopi', label: 'Kopi', cats: ['kopi', 'yogurt'] },
+    { id: 'makan', label: 'Makan', cats: ['masakan_indonesia', 'masakan_internasional', 'bakmi', 'bubur', 'dimsum', 'sate', 'kebab'] },
     { id: 'kue', label: 'Kue & Jajan', cats: ['kue', 'roti', 'jajanan'] },
     { id: 'belanja', label: 'Belanja', cats: ['belanja'] },
     { id: 'taman', label: 'Taman', cats: ['taman'] },
