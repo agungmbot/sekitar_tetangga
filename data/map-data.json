@@ -344683,8 +344683,8 @@
         "label": "Semua"
       },
       {
-        "id": "kopi",
-        "label": "Kopi",
+        "id": "minuman",
+        "label": "Minuman",
         "cats": [
           "kopi",
           "yogurt"

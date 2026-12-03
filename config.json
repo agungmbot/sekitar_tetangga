@@ -19,7 +19,7 @@
   },
   "filterGroups": [
     { "id": "all", "label": "Semua" },
-    { "id": "kopi", "label": "Kopi", "cats": ["kopi", "yogurt"] },
+    { "id": "minuman", "label": "Minuman", "cats": ["kopi", "yogurt"] },
     { "id": "makan", "label": "Makan", "cats": ["masakan_indonesia", "masakan_internasional", "bakmi", "bubur", "dimsum", "sate", "kebab"] },
     { "id": "kue", "label": "Kue & Jajan", "cats": ["kue", "roti", "jajanan"] },
     { "id": "belanja", "label": "Belanja", "cats": ["belanja"] },
