@@ -15,7 +15,7 @@
       428.3
     ],
     "pxPerMeter": 0.2208,
-    "generatedAt": "2026-12-13T05:11:27"
+    "generatedAt": "2026-12-13T05:15:14"
   },
   "home": {
     "id": "tetangga-bandung",
@@ -13260,6 +13260,102 @@
       ],
       "displayX": 879.0,
       "displayY": 970.7
+    },
+    {
+      "id": "gramedia-supratman",
+      "displayName": "Gramedia Supratman",
+      "description": "Buat cari bacaan selama staycation",
+      "category": "Belanja",
+      "isHome": false,
+      "icon": "assets/icons/belanja.png",
+      "mapsUrl": "https://maps.app.goo.gl/xVeUK7nGsGaTiiQ59",
+      "resolvedUrl": "https://www.google.com/maps/place/Gramedia/@-6.9021033,107.6247732,17z/data=!3m1!4b1!4m6!3m5!1s0x2e68e7b371474475:0x653dea8f532fcfed!8m2!3d-6.9021033!4d107.6273535!16s%2Fg%2F1vntxzhv!18m1!1e1?entry=tts&g_ep=EgoyMDI2MTIwOS4wIOC7DCoASAFQAw%3D%3D&skid=9f895543-36e8-48a7-86e2-1f55b58af25a",
+      "lat": -6.9021033,
+      "lng": 107.6273535,
+      "gmapsTitle": "Gramedia Bandung Supratman",
+      "gmapsAddress": "Jl. Supratman No.96, Cihaur Geulis, Kec. Cibeunying Kaler, Kota Bandung, Jawa Barat 40122, Indonesia",
+      "gmapsSubtitle": "★★★★★ · Toko Buku & Alat Sekolah",
+      "thumbnail": "assets/thumbs/gramedia-supratman.jpg",
+      "manualDistance": null,
+      "x": 747.33,
+      "y": 736.74,
+      "distanceMeters": 492,
+      "distanceKm": 0.49,
+      "walkMinutes": 7,
+      "routePoints": [
+        [
+          800.0,
+          800.0
+        ],
+        [
+          803.56,
+          797.44
+        ],
+        [
+          789.4,
+          777.7
+        ],
+        [
+          786.7,
+          779.1
+        ],
+        [
+          776.0,
+          786.3
+        ],
+        [
+          771.3,
+          784.3
+        ],
+        [
+          770.3,
+          782.8
+        ],
+        [
+          756.2,
+          761.5
+        ],
+        [
+          746.2,
+          745.9
+        ],
+        [
+          742.33,
+          740.05
+        ],
+        [
+          747.33,
+          736.74
+        ]
+      ],
+      "streetLabels": [
+        {
+          "name": "Jl. Muararajeun Baru",
+          "x": 802.4,
+          "y": 768.4,
+          "anchorX": 789.4,
+          "anchorY": 777.7,
+          "trigger": 0.054
+        },
+        {
+          "name": "Jl. Terusan Ciliwung",
+          "x": 778.1,
+          "y": 765.6,
+          "anchorX": 786.7,
+          "anchorY": 779.1,
+          "trigger": 0.283
+        },
+        {
+          "name": "Jl. Supratman",
+          "x": 769.6,
+          "y": 752.7,
+          "anchorX": 756.2,
+          "anchorY": 761.5,
+          "trigger": 0.58
+        }
+      ],
+      "displayX": 747.3,
+      "displayY": 736.7
     }
   ],
   "roads": [
