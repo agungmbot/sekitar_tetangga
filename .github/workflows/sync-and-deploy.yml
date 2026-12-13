@@ -1,0 +1,94 @@
+name: Sync POI & Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      refresh_osm:
+        description: "Ambil ulang jaringan jalan OSM dari Overpass API"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  sync-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Check if POI data needs syncing
+        id: check_changes
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ ! -f data/map-data.js ]; then
+            echo "run_sync=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -qE '^(daftar_POI\.xlsx|config\.json|assets/icons/|scripts/)'; then
+            echo "run_sync=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run_sync=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Python
+        if: steps.check_changes.outputs.run_sync == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        if: steps.check_changes.outputs.run_sync == 'true'
+        run: pip install --quiet openpyxl
+
+      - name: Sync daftar_POI.xlsx to map data & thumbnails
+        if: steps.check_changes.outputs.run_sync == 'true'
+        run: |
+          if [ "${{ inputs.refresh_osm }}" = "true" ]; then
+            python scripts/sync_poi.py --refresh-osm
+          else
+            python scripts/sync_poi.py
+          fi
+
+      - name: Commit synced data & thumbnails back to main
+        if: steps.check_changes.outputs.run_sync == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/map-data.json data/map-data.js assets/thumbs/
+          if ! git diff --cached --quiet; then
+            git commit -m "Auto-sync POI map from daftar_POI.xlsx"
+            git push
+          else
+            echo "No map data changes to commit."
+          fi
+
+      - name: Stage public site files for GitHub Pages
+        run: |
+          mkdir -p _site
+          cp index.html styles.css app.js config.json _site/
+          cp -r assets data _site/
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

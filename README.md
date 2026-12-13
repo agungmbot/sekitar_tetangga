@@ -11,14 +11,19 @@ Peta SVG interaktif minimalis untuk memperkenalkan berbagai tempat menarik dalam
 
 ---
 
-## Cara Menambah / Mengubah POI (Properti yang Sama)
-1. Edit file `daftar_POI.xlsx` (*Display Name*, *Deskripsi singkat*, *Kategori*, dan *Link Google Maps*).
-2. Jika memakai kategori baru, taruh file ikon `<nama_kategori>.png` (256×256 transparan) ke folder `assets/icons/` dan daftarkan di `filterGroups` pada `config.json` (opsional — jika tidak didaftarkan akan otomatis muncul sebagai tab sendiri).
-3. Jalankan:
-   ```bash
-   python scripts/sync_poi.py
-   ```
-4. Commit & push ke GitHub — GitHub Pages akan terbarui otomatis.
+## Cara Menambah / Mengubah / Menghapus POI (Otomatis Tanpa Coding!)
+
+### Setup 1 Kali di GitHub (Hanya dilakukan pertama kali)
+1. Buka repository GitHub Anda → klik tab **Settings** → **Pages**.
+2. Di bagian **Build and deployment → Source**, ubah dari *Deploy from a branch* menjadi **GitHub Actions**.
+
+### Update POI Kapan Saja (Cukup Upload Excel!)
+1. Edit file `daftar_POI.xlsx` di komputer Anda (tambah baris baru, ubah deskripsi/kategori, atau hapus baris yang ingin dihilangkan). Kolom *Jarak dari Home* tidak perlu diisi karena dihitung otomatis.
+2. *(Opsional, hanya jika memakai kategori baru yang belum ada ikonnya)* Upload file ikon `<nama_kategori>.png` (256×256 transparan) ke folder `assets/icons/`.
+3. Buka repo GitHub di browser → klik **Add file → Upload files** → drag `daftar_POI.xlsx` yang baru → klik **Commit changes**.
+4. **Selesai!** GitHub Actions (`.github/workflows/sync-and-deploy.yml`) otomatis menjalankan `scripts/sync_poi.py` untuk mengambil koordinat, alamat, foto thumbnail, rute jalan kaki, lalu langsung mem-publish website terbaru dalam **~1–2 menit**.
+
+*(Untuk jalan manual secara lokal di komputer: `python scripts/sync_poi.py`, atau tambah `--refresh-osm` jika ingin memuat ulang seluruh jaringan jalan OSM.)*
 
 ---
 

@@ -284,13 +284,13 @@ html, body {
 .home-pill-bg {
   fill: var(--brand-blue);
   stroke: var(--brand-yellow);
-  stroke-width: 1.35;
+  stroke-width: 1.05;
   transition: fill 0.18s ease, stroke 0.18s ease;
 }
 .home-pill-text {
   fill: var(--brand-yellow);
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 6.8px;
+  font-size: 5.1px;
   font-weight: 800;
   letter-spacing: -0.01em;
   transition: fill 0.18s ease;
@@ -340,7 +340,7 @@ html, body {
 .poi-target-ring {
   fill: rgba(255, 184, 4, 0.30);
   stroke: var(--brand-yellow);
-  stroke-width: 1.9;
+  stroke-width: 1.5;
   opacity: 0;
   transform-box: fill-box;
   transform-origin: center;

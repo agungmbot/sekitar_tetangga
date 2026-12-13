@@ -194,7 +194,7 @@
         { id: 'kue', label: 'Kue & Jajan', cats: ['kue', 'roti', 'jajanan'] },
         { id: 'belanja', label: 'Belanja', cats: ['belanja'] },
         { id: 'taman', label: 'Taman', cats: ['taman'] },
-        { id: 'masjid', label: 'Masjid', cats: ['masjid'] },
+        { id: 'rumah-ibadah', label: 'Rumah Ibadah', cats: ['masjid', 'gereja'] },
         { id: 'apotek', label: 'Apotek', cats: ['apotek'] },
       ];
 
@@ -263,7 +263,10 @@
     return grp.cats ? grp.cats.includes(catLow) : true;
   }
 
-  // Compute responsive home viewBox framing TeTangGa Bandung & visible POIs tightly and cleanly
+  // Compute responsive home viewBox:
+  // - In "Semua" ('all') mode: center dead-on TeTangGa Bandung at a welcoming zoomed-in scale
+  //   so Home + nearby icons look crisp & inviting without filling the whole screen.
+  // - In category filter modes: frame Home + all matching POIs cleanly.
   function computeHomeViewBox(filterId = state.activeFilter) {
     const vw = Math.max(320, window.innerWidth);
     const vh = Math.max(400, window.innerHeight);
@@ -271,10 +274,44 @@
     const [cx, cy] = DATA.meta.center;
     const maxRoadHalf = (DATA.meta.svgSize / 2) - 24;
 
+    const topBarH = topBar.offsetHeight || 96;
+    const bottomBarH = 60;
+
+    if (filterId === 'all') {
+      let halfW, halfH;
+      if (aspect < 0.95) {
+        // Mobile Portrait: Home dead-center, zoomed clearly (~42-55px Home icon) with surrounding POIs visible
+        halfW = 94;
+        halfH = halfW / aspect;
+      } else {
+        // Desktop / Landscape: Home dead-center, generous neighborhood zoom (~60px Home icon)
+        halfH = 148;
+        halfW = halfH * aspect;
+      }
+
+      if (halfH > maxRoadHalf) {
+        halfH = maxRoadHalf;
+        halfW = halfH * aspect;
+      }
+      if (halfW > maxRoadHalf) {
+        halfW = maxRoadHalf;
+        halfH = halfW / aspect;
+      }
+
+      // Shift slightly so Home lands optically centered between top bar and bottom bar
+      const yShift = -(halfH * ((topBarH - bottomBarH) / vh));
+      return {
+        x: cx - halfW,
+        y: cy - halfH + yShift,
+        w: halfW * 2,
+        h: halfH * 2,
+      };
+    }
+
     const visiblePois = DATA.pois.filter((p) => poiMatchesFilter(p, filterId));
     const targetPois = visiblePois.length > 0 ? visiblePois : DATA.pois;
 
-    // On portrait phones, frame the bounding box of Home + visible POIs nicely so icons look crisp and big
+    // Frame Home + matching POIs cleanly for category filters
     const xs = [cx, ...targetPois.map((p) => p.displayX)];
     const ys = [cy, ...targetPois.map((p) => p.displayY)];
     const minX = Math.min(...xs);
@@ -282,8 +319,8 @@
     const minY = Math.min(...ys);
     const maxY = Math.max(...ys);
 
-    const padX = filterId === 'all' ? 62 : 95;
-    const padY = filterId === 'all' ? 92 : 115;
+    const padX = 95;
+    const padY = 115;
 
     let viewCenterX, viewCenterY, halfW, halfH;
     if (aspect >= 0.95) {
@@ -300,7 +337,7 @@
         halfW = halfH * aspect;
       }
     } else {
-      // Mobile Portrait: center smoothly on the visible cluster (keeping Home clearly visible!) so POIs aren't tiny
+      // Mobile Portrait: center smoothly on the visible cluster (keeping Home clearly visible!)
       viewCenterX = (minX + maxX) / 2;
       viewCenterY = (minY + maxY) / 2;
       const spanHalfX = Math.max(170, (maxX - minX) / 2 + padX);
@@ -325,7 +362,7 @@
     }
 
     // Account for top corporate header + filter bar
-    const topBarOffsetRatio = (topBar.offsetHeight || 96) / vh;
+    const topBarOffsetRatio = topBarH / vh;
     const yShift = -(halfH * topBarOffsetRatio * 0.35);
 
     return {
@@ -401,13 +438,13 @@
   function layoutVisibleLabels(filterId = state.activeFilter) {
     const visiblePois = DATA.pois.filter((p) => poiMatchesFilter(p, filterId));
     const isFiltered = filterId !== 'all';
-    const iconRadius = isFiltered ? 14.5 : 11.5;
+    const iconRadius = isFiltered ? 11.0 : 8.8;
 
     // Obstacles: Home icon + IG pill + every visible POI icon
     const h = DATA.home;
     const iconObstacles = [
-      { x1: h.x - 16, y1: h.y - 16, x2: h.x + 16, y2: h.y + 15 },
-      { x1: h.x - 48, y1: h.y + 12, x2: h.x + 36, y2: h.y + 30 },
+      { x1: h.x - 12.5, y1: h.y - 12.5, x2: h.x + 12.5, y2: h.y + 11.5 },
+      { x1: h.x - 36, y1: h.y + 9, x2: h.x + 36, y2: h.y + 22 },
     ];
     for (const p of visiblePois) {
       iconObstacles.push({
@@ -432,7 +469,7 @@
       const meta = poiLabelMeta.get(p.id);
       if (!meta) continue;
       const { labelGroup, w, h: lh } = meta;
-      const gap = isFiltered ? 16 : 13;
+      const gap = isFiltered ? 12.2 : 9.8;
 
       // Candidate offsets (cx, cy) relative to the POI's center (displayX, displayY):
       // Strict non-overlapping placement across Bottom, Left, Right, Top, and clean side-diagonals
@@ -607,18 +644,18 @@
 
     const inner = elSvg('g', { class: 'home-marker__inner' });
 
-    // Dual looping radar ripples so the compact house stays unmistakably the center of the map!
-    inner.appendChild(elSvg('circle', { cx: 0, cy: 0, r: 15, class: 'home-ripple' }));
-    inner.appendChild(elSvg('circle', { cx: 0, cy: 0, r: 15, class: 'home-ripple--delayed' }));
+    // Dual looping radar ripples scaled proportionally to compact 20x20 house
+    inner.appendChild(elSvg('circle', { cx: 0, cy: 0, r: 11.5, class: 'home-ripple' }));
+    inner.appendChild(elSvg('circle', { cx: 0, cy: 0, r: 11.5, class: 'home-ripple--delayed' }));
 
-    // Compact house icon (26x26) with gentle looping heartbeat pulse — keeps Jl. Muararajeun Baru 100% visible!
+    // Compact house icon (20x20) with gentle looping heartbeat pulse — keeps Jl. Muararajeun Baru 100% visible!
     const housePulse = elSvg('g', { class: 'home-house-pulse' });
     housePulse.appendChild(elSvg('image', {
       href: h.icon || 'assets/icons/home.png',
-      x: -13,
-      y: -14,
-      width: 26,
-      height: 26,
+      x: -10,
+      y: -10.8,
+      width: 20,
+      height: 20,
       filter: 'url(#marker-shadow)',
     }));
     inner.appendChild(housePulse);
@@ -626,9 +663,9 @@
     const handle = CFG.igHandle || DATA.meta.igHandle || '@tetangga.bandung';
     const igUsername = handle.replace(/^@/, '');
     const igUrl = CFG.igUrl || `https://www.instagram.com/${igUsername}/`;
-    const pillW = Math.max(78, handle.length * 4.2 + 18);
+    const pillW = Math.max(62, handle.length * 3.15 + 16.5);
     const pillX = -pillW / 2;
-    const pillY = 13;
+    const pillY = 9.8;
 
     const accentColor = (CFG.colors && CFG.colors.accent) || '#FFB804';
     const igLink = elSvg('a', {
@@ -643,13 +680,13 @@
       x: pillX,
       y: pillY,
       width: pillW,
-      height: 13,
-      rx: 6.5,
+      height: 9.8,
+      rx: 4.9,
       class: 'home-pill-bg',
     }));
 
     const igIcon = elSvg('g', {
-      transform: `translate(${(pillX + 5).toFixed(1)}, ${(pillY + 2.7).toFixed(1)}) scale(0.31)`,
+      transform: `translate(${(pillX + 3.8).toFixed(1)}, ${(pillY + 2.0).toFixed(1)}) scale(0.235)`,
       fill: 'none',
       stroke: accentColor,
       'stroke-width': '2.6',
@@ -662,8 +699,8 @@
     igLink.appendChild(igIcon);
 
     const txt = elSvg('text', {
-      x: pillX + pillW / 2 + 4.2,
-      y: pillY + 8.9,
+      x: pillX + pillW / 2 + 3.2,
+      y: pillY + 6.7,
       'text-anchor': 'middle',
       class: 'home-pill-text',
     });
@@ -697,7 +734,7 @@
   }
 
   function renderPois() {
-    const iconSize = 20;
+    const iconSize = 15;
     const halfIcon = iconSize / 2;
 
     for (const poi of DATA.pois) {
@@ -715,7 +752,7 @@
 
       // Icon container (scales up cleanly on filter / hover)
       const iconWrap = elSvg('g', { class: 'poi-icon-wrap' });
-      iconWrap.appendChild(elSvg('circle', { cx: 0, cy: 0, r: 13.5, class: 'poi-target-ring' }));
+      iconWrap.appendChild(elSvg('circle', { cx: 0, cy: 0, r: 10.2, class: 'poi-target-ring' }));
       iconWrap.appendChild(elSvg('image', {
         href: poi.icon,
         x: -halfIcon,
@@ -1021,12 +1058,12 @@
         }
 
         const stepPhase = (elapsed / stepPeriodMs) * Math.PI;
-        const bobY = -Math.abs(Math.sin(stepPhase)) * 4.8;
+        const bobY = -Math.abs(Math.sin(stepPhase)) * 3.6;
         const tilt = Math.sin(stepPhase) * 6.8;
         const scaleX = facingLeft ? -1 : 1;
 
         walkerLayer.setAttribute('transform', `translate(${sample.x.toFixed(2)}, ${sample.y.toFixed(2)})`);
-        walkerBob.setAttribute('transform', `translate(0, ${bobY.toFixed(2)}) rotate(${tilt.toFixed(1)}, 0, -18) scale(${scaleX}, 1)`);
+        walkerBob.setAttribute('transform', `translate(0, ${bobY.toFixed(2)}) rotate(${tilt.toFixed(1)}, 0, -13.5) scale(${scaleX}, 1)`);
 
         for (const lbl of labelNodes) {
           if (!lbl.shown && progress >= lbl.trigger) {
@@ -1187,7 +1224,7 @@
         const factor = Math.max(0.18, Math.min(2.6, state.pinchStartDist / Math.max(10, dist)));
         const vb = state.pinchStartVB;
         // Allow up to ~3x deeper zoom (min viewBox width 75) so users can inspect icons super clearly!
-        const newW = Math.max(75, Math.min(DATA.meta.svgSize * 1.1, vb.w * factor));
+        const newW = Math.max(55, Math.min(DATA.meta.svgSize * 1.1, vb.w * factor));
         const newH = newW * (vb.h / vb.w);
         const rect = mapSvg.getBoundingClientRect();
         const curMidX = (pts[0].x + pts[1].x) / 2;
@@ -1241,7 +1278,7 @@
       e.preventDefault();
       const factor = e.deltaY > 0 ? 1.12 : 0.88;
       const vb = state.viewBox;
-      const newW = Math.max(75, Math.min(DATA.meta.svgSize * 1.1, vb.w * factor));
+      const newW = Math.max(55, Math.min(DATA.meta.svgSize * 1.1, vb.w * factor));
       const newH = newW * (vb.h / vb.w);
       const rect = mapSvg.getBoundingClientRect();
       const mx = (e.clientX - rect.left) / rect.width;

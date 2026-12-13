@@ -16,16 +16,22 @@ Yang dilakukan skrip ini secara otomatis:
    dan menyimpan ke data/map-data.json serta data/map-data.js.
 """
 
+import argparse
 import html
 import json
 import math
 import re
+import sys
 import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
 import openpyxl
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
 
 ROOT = Path(__file__).resolve().parent.parent
 EXCEL_PATH = ROOT / "daftar_POI.xlsx"
@@ -60,10 +66,18 @@ def haversine_m(lat1, lng1, lat2, lng2):
     return 2 * R * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
 
-def http_get(url: str, headers: dict, timeout: int = 30):
-    req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.geturl(), resp.read()
+def http_get(url: str, headers: dict, timeout: int = 30, retries: int = 3):
+    last_err = None
+    for attempt in range(1, retries + 1):
+        try:
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.geturl(), resp.read()
+        except Exception as e:
+            last_err = e
+            if attempt < retries:
+                time.sleep(1.2 * attempt)
+    raise last_err
 
 
 def extract_meta(html_text: str, prop: str):
@@ -166,10 +180,18 @@ def fetch_pois_from_excel():
             )
             continue
 
+        if not maps_url:
+            print(f"   [skip] Baris '{display_name}' tidak punya Link Google Maps, dilewati.")
+            continue
+
         # Fetch with social crawler UA to get exact Google Maps preview card metadata
-        final_url, body_bytes = http_get(maps_url, BOT_HEADERS, timeout=25)
-        body = body_bytes.decode("utf-8", errors="ignore")
-        lat, lng = extract_coords(final_url, body)
+        try:
+            final_url, body_bytes = http_get(maps_url, BOT_HEADERS, timeout=25)
+            body = body_bytes.decode("utf-8", errors="ignore")
+            lat, lng = extract_coords(final_url, body)
+        except Exception as e:
+            print(f"   [warn] Bot UA gagal untuk '{display_name}': {e}")
+            final_url, body, lat, lng = maps_url, "", None, None
 
         # Fallback to browser UA if bot UA didn't expose !3d/!4d
         if lat is None or lng is None:
@@ -177,6 +199,14 @@ def fetch_pois_from_excel():
             b_body = b_bytes.decode("utf-8", errors="ignore")
             lat, lng = extract_coords(b_url, b_body)
             final_url = b_url
+            if not body:
+                body = b_body
+
+        if lat is None or lng is None:
+            raise RuntimeError(
+                f"Gagal membaca koordinat Google Maps untuk '{display_name}' ({maps_url}). "
+                "Pastikan link-nya valid (bisa dibuka di browser)."
+            )
 
         og_title = extract_meta(body, "og:title") or extract_meta(body, "name") or ""
         og_desc = extract_meta(body, "og:description") or extract_meta(body, "description") or ""
@@ -448,14 +478,69 @@ def resolve_icon_collisions(pois, home_xy, min_dist=74.0):
         p["displayY"] = dy
 
 
+def cleanup_unused_thumbnails(pois):
+    used = set()
+    for p in pois:
+        t = p.get("thumbnail") or ""
+        if t:
+            used.add(Path(t).name)
+    removed = 0
+    for f in THUMB_DIR.glob("*.jpg"):
+        if f.name not in used:
+            f.unlink(missing_ok=True)
+            removed += 1
+    if removed:
+        print(f"[CLEANUP] Removed {removed} unused thumbnail(s) from assets/thumbs/")
+
+
+def try_load_cached_roads(home, poi_max_r: float, force_refresh: bool):
+    if force_refresh:
+        return None
+    map_data_file = DATA_DIR / "map-data.json"
+    if not map_data_file.exists():
+        return None
+    try:
+        prev = json.loads(map_data_file.read_text(encoding="utf-8"))
+        prev_home = prev.get("home") or {}
+        prev_roads = prev.get("roads") or []
+        prev_px_per_m = (prev.get("meta") or {}).get("pxPerMeter")
+        if not prev_roads or not prev_px_per_m or prev_home.get("lat") is None:
+            return None
+        home_shift_m = haversine_m(home["lat"], home["lng"], prev_home["lat"], prev_home["lng"])
+        if home_shift_m > 10.0:
+            print(f"[OSM] Home moved {home_shift_m:.1f}m -> refreshing OSM road network.")
+            return None
+        prev_half_span_m = (SVG_SIZE / 2.0) / float(prev_px_per_m)
+        if poi_max_r * 1.18 > prev_half_span_m:
+            print(
+                f"[OSM] New POI extends beyond cached road span ({poi_max_r:.0f}m vs {prev_half_span_m:.0f}m) -> refreshing OSM."
+            )
+            return None
+        print(f"[OSM] Reusing {len(prev_roads)} cached road segments (half_span={prev_half_span_m:.0f}m, fast & reliable).")
+        return prev_roads, prev_half_span_m
+    except Exception as e:
+        print(f"[OSM] Cache check skipped ({e}); will fetch fresh OSM roads.")
+        return None
+
+
 def main():
+    parser = argparse.ArgumentParser(description="Sync daftar_POI.xlsx to SVG neighborhood map data.")
+    parser.add_argument(
+        "--refresh-osm",
+        action="store_true",
+        help="Force re-fetching road network from Overpass API even if cached roads cover all POIs.",
+    )
+    args = parser.parse_args()
+
     items = fetch_pois_from_excel()
     home = next((x for x in items if x["isHome"]), None)
     if not home or home["lat"] is None:
         raise RuntimeError("Baris Home (Tetangga Bandung) tidak ditemukan atau gagal ambil koordinat.")
     pois = [x for x in items if not x["isHome"]]
+    if not pois:
+        raise RuntimeError("Tidak ada baris POI ditemukan di daftar_POI.xlsx.")
 
-    # Determine symmetric bounding span centered EXACTLY on TeTangGa Bandung
+    # Determine symmetric bounding span centered EXACTLY on Home
     max_dx_m = 0.0
     max_dy_m = 0.0
     cos_lat = math.cos(math.radians(home["lat"]))
@@ -465,70 +550,79 @@ def main():
         max_dx_m = max(max_dx_m, dx_m)
         max_dy_m = max(max_dy_m, dy_m)
 
-    # Half-span of the full SVG canvas (with generous margin so edge roads fill wide/tall screens)
     poi_max_r = max(max_dx_m, max_dy_m)
-    half_span_m = max(1150.0, poi_max_r * 1.65)
-    project, px_per_m = make_projector(home["lat"], home["lng"], half_span_m)
-    print(f"\n[MAP] Centered on Home ({home['lat']}, {home['lng']}) | poi_max_r={poi_max_r:.0f}m | half_span={half_span_m:.0f}m | scale={px_per_m:.3f} px/m")
+    cached_osm = try_load_cached_roads(home, poi_max_r, force_refresh=args.refresh_osm)
 
-    # Fetch OSM road skeleton for the full SVG canvas
-    dlat = half_span_m / 111132.0
-    dlng = half_span_m / (111320.0 * cos_lat)
-    osm = fetch_osm_roads(
-        home["lat"] - dlat,
-        home["lng"] - dlng,
-        home["lat"] + dlat,
-        home["lng"] + dlng,
-    )
+    if cached_osm is not None:
+        roads, half_span_m = cached_osm
+        project, px_per_m = make_projector(home["lat"], home["lng"], half_span_m)
+        print(f"\n[MAP] Centered on Home ({home['lat']}, {home['lng']}) | poi_max_r={poi_max_r:.0f}m | half_span={half_span_m:.0f}m | scale={px_per_m:.3f} px/m")
+    else:
+        # Half-span of the full SVG canvas (with generous margin so edge roads fill wide/tall screens)
+        half_span_m = max(1150.0, poi_max_r * 1.65)
+        project, px_per_m = make_projector(home["lat"], home["lng"], half_span_m)
+        print(f"\n[MAP] Centered on Home ({home['lat']}, {home['lng']}) | poi_max_r={poi_max_r:.0f}m | half_span={half_span_m:.0f}m | scale={px_per_m:.3f} px/m")
 
-    node_coords = {}
-    for el in osm.get("elements", []):
-        if el.get("type") == "node":
-            node_coords[el["id"]] = (el["lat"], el["lon"])
+        # Fetch OSM road skeleton for the full SVG canvas
+        dlat = half_span_m / 111132.0
+        dlng = half_span_m / (111320.0 * cos_lat)
+        osm = fetch_osm_roads(
+            home["lat"] - dlat,
+            home["lng"] - dlng,
+            home["lat"] + dlat,
+            home["lng"] + dlng,
+        )
 
-    tier_map = {
-        "primary": "major",
-        "primary_link": "major",
-        "secondary": "major",
-        "secondary_link": "major",
-        "tertiary": "medium",
-        "tertiary_link": "medium",
-        "unclassified": "minor",
-        "residential": "minor",
-        "living_street": "minor",
-        "pedestrian": "path",
-        "service": "alley",
-        "footway": "path",
-        "path": "path",
-    }
+        node_coords = {}
+        for el in osm.get("elements", []):
+            if el.get("type") == "node":
+                node_coords[el["id"]] = (el["lat"], el["lon"])
 
-    roads = []
-    for el in osm.get("elements", []):
-        if el.get("type") != "way":
-            continue
-        tags = el.get("tags", {})
-        hw = tags.get("highway", "")
-        if hw not in tier_map:
-            continue
-        # Skip private driveways or parking aisles to keep road skeleton crisp & editorial
-        if hw == "service" and tags.get("service") in ("parking_aisle", "driveway", "private"):
-            continue
-        if tags.get("access") == "private":
-            continue
-        pts = []
-        for nid in el.get("nodes", []):
-            if nid in node_coords:
-                pts.append(project(*node_coords[nid]))
-        if len(pts) >= 2:
-            roads.append(
-                {
-                    "tier": tier_map[hw],
-                    "name": clean_street_name(tags.get("name", "")),
-                    "pts": pts,
-                }
-            )
+        tier_map = {
+            "primary": "major",
+            "primary_link": "major",
+            "secondary": "major",
+            "secondary_link": "major",
+            "tertiary": "medium",
+            "tertiary_link": "medium",
+            "unclassified": "minor",
+            "residential": "minor",
+            "living_street": "minor",
+            "pedestrian": "path",
+            "service": "alley",
+            "footway": "path",
+            "path": "path",
+        }
 
-    print(f"[OSM] Extracted {len(roads)} clean road segments.")
+        roads = []
+        for el in osm.get("elements", []):
+            if el.get("type") != "way":
+                continue
+            tags = el.get("tags", {})
+            hw = tags.get("highway", "")
+            if hw not in tier_map:
+                continue
+            # Skip private driveways or parking aisles to keep road skeleton crisp & editorial
+            if hw == "service" and tags.get("service") in ("parking_aisle", "driveway", "private"):
+                continue
+            if tags.get("access") == "private":
+                continue
+            pts = []
+            for nid in el.get("nodes", []):
+                if nid in node_coords:
+                    pts.append(project(*node_coords[nid]))
+            if len(pts) >= 2:
+                roads.append(
+                    {
+                        "tier": tier_map[hw],
+                        "name": clean_street_name(tags.get("name", "")),
+                        "pts": pts,
+                    }
+                )
+
+        print(f"[OSM] Extracted {len(roads)} clean road segments.")
+
+    cleanup_unused_thumbnails(pois)
 
     # Project Home & POIs (exact walking routes, distances & street names are computed locally
     # on our exact rendered OSM road graph by reroute_local.py right below!)

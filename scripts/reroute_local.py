@@ -308,7 +308,7 @@ def dijkstra_route(src, dst, coords, adj):
     return pts, total_px, street_labels
 
 
-def resolve_icon_collisions(pois, home_xy, min_dist=18.5, home_min_dist=22.0):
+def resolve_icon_collisions(pois, home_xy, min_dist=15.8, home_min_dist=20.0):
     """
     Ultra-tight micro-separation ONLY for icons that physically sit on the exact same
     building/corner (< ~55m apart). Keeps ~80% of POIs at 0px offset (exact real location)
@@ -356,8 +356,8 @@ def resolve_icon_collisions(pois, home_xy, min_dist=18.5, home_min_dist=22.0):
         # Keep clear of the compact @tetangga.bandung pill directly below Home
         for n in nodes:
             if not n["fixed"]:
-                if abs(n["x"] - home_xy[0]) < 36 and 10 < (n["y"] - home_xy[1]) < 32:
-                    n["y"] = home_xy[1] + 32.5
+                if abs(n["x"] - home_xy[0]) < 35 and 7 < (n["y"] - home_xy[1]) < 25:
+                    n["y"] = home_xy[1] + 25.5
                     moved = True
         if not moved:
             break

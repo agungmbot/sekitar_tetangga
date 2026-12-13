@@ -3,7 +3,7 @@
   "shortName": "TeTangGa",
   "siteUrl": "https://agungmbot.github.io/sekitar_tetangga/",
   "pageTitle": "Sekitar TeTangGa Bandung — Jelajahi Sekitar @tetangga.bandung",
-  "metaDescription": "Jelajahi berbagai tempat ngopi, kuliner, roti, kue, belanja, taman, dan masjid dalam walking distance di sekitar TeTangGa Bandung.",
+  "metaDescription": "Jelajahi berbagai tempat ngopi, kuliner, roti, kue, belanja, taman, dan rumah ibadah dalam walking distance di sekitar TeTangGa Bandung.",
   "topBarText": "Di sekitar TeTangGa Bandung ada apa aja ya?",
   "igHandle": "@tetangga.bandung",
   "igUrl": "https://www.instagram.com/tetangga.bandung/",
@@ -25,7 +25,7 @@
     { "id": "kue", "label": "Kue & Jajan", "cats": ["kue", "roti", "jajanan"] },
     { "id": "belanja", "label": "Belanja", "cats": ["belanja"] },
     { "id": "taman", "label": "Taman", "cats": ["taman"] },
-    { "id": "masjid", "label": "Masjid", "cats": ["masjid"] },
+    { "id": "rumah-ibadah", "label": "Rumah Ibadah", "cats": ["masjid", "gereja"] },
     { "id": "apotek", "label": "Apotek", "cats": ["apotek"] }
   ],
   "labelAnchorOverrides": {
